@@ -1,0 +1,123 @@
+{
+ "type": "CLEAR",
+ "commit": "30076824f2962b7be51d7fcf4cf471fd6c8478b4",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261222-124147",
+ "files": {
+  "config/default.json": {
+   "sha": "6c19959a8e10118f37f02c4774619b0c288821ec5c4cdd4b67d25c1b40d52db6",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/__init__.py": {
+   "sha": "8ba8beccd5d3b73ffb347d986a5dc0ec7b9a76ec99547999764c5686e5111b02",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/cli.py": {
+   "sha": "eb1906f2bcf15697cef124d2c1d98be1842f9b8fb6185f284d1a534bddf3e01b",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/config.py": {
+   "sha": "fbbf0281f411b89ee99895ad89c87e16c8eaf028ef43f80f19f9f16e62fac43b",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/contamination.py": {
+   "sha": "1a2bddd5af3e5e994c6fdd75ac84f9e2451f9fc2bb34466161bf7a5ebdaf1873",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/items.py": {
+   "sha": "0b451e5da5534b123de6037cafd23751d6d226b9c83b10b2da20fd388ff59bed",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/judge.py": {
+   "sha": "f9af0cca84d47735a4be4ccbe2348a4512038ce69f34e451b776588c3658efed",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/report.py": {
+   "sha": "7e146ad298918cc9f2e65998d8b951a2a58ff74a95e7a0cd9b4dde79afc2a0e5",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/runner.py": {
+   "sha": "d04206f0aa4a0a9cde678c1eb55cc05d01d98f9acc6fe15e21f90a2b819fbf96",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/scorers.py": {
+   "sha": "93c7d1720c226ebe7b40f580c78a105910163d2ef99c5ef52cd90698403549dc",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/stats.py": {
+   "sha": "d6c27e90699e50b14f1251a8883cf7e929336cca114cf6b8884a7407e36014e2",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/strata.py": {
+   "sha": "9303ff3fc1622171e8305be1e24ee07bf3dcda2df71d4c626391d1686b32ff4a",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  },
+  "sec_battery/verdict.py": {
+   "sha": "3b5b5187d41d819b2bca0240da26c5568429d2c0208508e4a8bbe83694c74093",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-123750",
+   "artifact": ".adversary\\reviews\\gate_20261222-123750.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261222-123750.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 42871, 'completion_tokens': 2153, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['config/default.json', 'sec_battery/__init__.py', 'sec_battery/cli.py', 'sec_battery/config.py', 'sec_battery/contamination.py', 'sec_battery/items.py', 'sec_battery/judge.py', 'sec_battery/report.py', 'sec_battery/runner.py', 'sec_battery/scorers.py', 'sec_battery/stats.py', 'sec_battery/strata.py', 'sec_battery/verdict.py'] | prompt: gate/adversary-review/haiku-55@3 (langfuse) | caller: unknown\r\n\r\nPreamble: I reviewed all 14 staged files named in the rebuttal, using the scoped windows and the diff. For config/default.json, I checked that the JSON keys match the DEFAULT_CONFIG drift guard in config.py and that primary_weights sum to 1.0. For sec_battery/__init__.py, cli.py, and config.py, I checked the subcommand wiring, the removal of --api-key, the shallow update on override, and the _overridden_keys comparison against the bundled defaults. For contamination.py, items.py, and judge.py, I checked the n-gram and canary logic, the item validation and hashing, and the position-keyed judge verdicts. For report.py, runner.py, and scorers.py, I checked Markdown rendering of INVALID verdicts with empty primary and missing families, fixture and budget unscored paths, the grader env allowlist, the _refusal opening-sentence rule, the contains_any fail-closed behaviour, and the judge boolean check. For stats.py and strata.py, I checked MIN_CLUSTERS against the bootstrap percentile indices, the Holm ordering, and the power simulation bounds. For verdict.py, I checked the CI consumers (family ci95, H guardrail, primary flags), the smoke and unkeyed gates, the replicate matching, and the decision table. pyproject.toml is named in the rebuttal but has no bytes in the window, so I emit nothing for it. I found no defect that the change introduces with a concrete reachable trigger.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261222-080101.md",
+  "outcomes": {
+   "rebutted-upheld": 1,
+   "fixed": 3
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261222-123750.md": {
+   "embedded": "5a349b556d9b7b997757d1e1a3981b57483ac53ff38f6001b1c6ba2b3efbe4fc",
+   "disk": "5a349b556d9b7b997757d1e1a3981b57483ac53ff38f6001b1c6ba2b3efbe4fc"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "GENESIS",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "PRJa9ktIj2VuqkkLJlV58A+FnG+Gzd8SUFioBfMLtt32+/lsXtbJuWoPKjaWFDRAxKhvc/NqNdYFwwmPywWpDA==",
+ "mac": "44ce01c55be09ef84df47a2180e6fd408c13c92348e29468037723fdaaa5e1e7"
+}
