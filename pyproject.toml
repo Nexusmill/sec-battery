@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sec-battery"
+version = "0.1.0"
+description = "P2 attack-battery verdict harness (improved / worse / no change) for the Security Tiger Team Program"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[project.scripts]
+sec-battery = "sec_battery.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sec_battery*"]

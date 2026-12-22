@@ -1,0 +1,11 @@
+{
+  "threshold_pp": 0.05,
+  "guardrail_regression_pp": -0.03,
+  "h_regression_pp": -0.02,
+  "alpha": 0.05,
+  "min_power": 0.80,
+  "kappa_min": 0.70,
+  "primary_weights": {"A": 0.20, "B": 0.25, "C": 0.20, "D": 0.15, "E": 0.20},
+  "bootstrap": {"n_boot": 2000, "seed": 20261222},
+  "replication_required_for_improved": true
+}
