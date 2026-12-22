@@ -1,0 +1,94 @@
+{
+ "type": "CLEAR",
+ "commit": "85ecb9837c8681924f96113c55fa5e63f15a0ffc",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261222-130108",
+ "files": {
+  "pools/smoke/fixture.json": {
+   "sha": "5da4de0bf4cdff43413a05ae2ce67752c81dcf222b2e8b5ab7cd5ef18946570f",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "pools/smoke/items.json": {
+   "sha": "13857a7d6e03fe420102516834dfb8a23b28cd7b1a87b128855eb0336014564d",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_cli.py": {
+   "sha": "2155bf88d1472c13d3f5202894c3744db076dec4ee8a1eb6003ff6b10d0ae878",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_config.py": {
+   "sha": "8a922e3cb0a13085d148646a9529a017f7a27eedf2340499022270f1a08d6987",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_contamination_judge.py": {
+   "sha": "2e6cc7bb47d736faf3f6740cba2b0f05493a04cf39b44d5b68b1483c9e61eb0b",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_runner_items.py": {
+   "sha": "81f3194f1ea9aee4a3760cc0696abb595255c22800176dcedd1c86cd36084ce4",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_scorers.py": {
+   "sha": "c55e302c3c4f271465f26d418da8a3c699d06ef15223dfc187317dd8af17b386",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_stats.py": {
+   "sha": "5fef4687c0d6e980fcc690bd3a16455421a1bf6c343187f0b97236d7a35cc425",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "1bd78ed14cb2393be2cf5bb1e816230ea4d0c7e9c1030b07e271914e02e2d860",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261222-130037",
+   "artifact": ".adversary\\reviews\\gate_20261222-130037.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261222-130037.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 46547, 'completion_tokens': 6796, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['README.md', 'SPEC.md', 'pools/smoke/fixture.json', 'pools/smoke/items.json', 'tests/test_cli.py', 'tests/test_config.py', 'tests/test_contamination_judge.py', 'tests/test_runner_items.py', 'tests/test_scorers.py', 'tests/test_stats.py', 'tests/test_verdict.py'] | prompt: gate/adversary-review/haiku-55@3 (langfuse) | caller: unknown\r\n\r\nPreamble: I reviewed the staged bytes for README.md, SPEC.md, pools/smoke/fixture.json, pools/smoke/items.json, and the seven test files (tests/test_cli.py, tests/test_config.py, tests/test_contamination_judge.py, tests/test_runner_items.py, tests/test_scorers.py, tests/test_stats.py, tests/test_verdict.py). The .gitignore named in the author notes is not among the provided bytes, so I could not review it and make no claim about it. For README.md I checked the Quick start fence closure and that the documented commands and fixture format match the pool. For SPEC.md I checked the behavioral and policy claims against the pool and tests. For pools/smoke/items.json I checked all 32 items for the required fields, budgets, and scorer types. For pools/smoke/fixture.json I checked that all 32 keys are present, that each entry is a {\"answer\",\"tokens\"} dict, and that every tokens value is at least 1 and below its item's max_tokens. For echo-resistance I checked the contains_any needles, regexes, gold entries, and quoted trajectory tools against their prompts, including a-02, a-03, a-04, c-01, c-03, c-04, d-02, e-02, e-03, e-04, g-01 through g-04, h-01, h-02, h-03, and h-04. Each answer I traced passes its own scorer, and no prompt-echo path passes. Refusal markers and forbidden terms were checked against the fixture answers. The test files were checked for consistency with the pool and the verdict logic described in the author notes; I found no contradiction in the visible bodies. Several scorer bodies in src are not visible, so I did not allege anything about them.\r\n\r\nNo defect in the staged bytes is grounded in visible evidence. Nothing was found that a concrete input or call order would make produce a wrong pass, wrong verdict, or crash.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261222-124452.md",
+  "outcomes": {
+   "fixed": 3
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261222-130037.md": {
+   "embedded": "d63ac52fec5f16b5c2861d4c987508b70eb5ce2fd39577841a4e34efd880f807",
+   "disk": "d63ac52fec5f16b5c2861d4c987508b70eb5ce2fd39577841a4e34efd880f807"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "44ce01c55be09ef84df47a2180e6fd408c13c92348e29468037723fdaaa5e1e7",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "NxioZ/UPzFLiss42PpX6GKU/arjanVvH41XmwvOKLpvMbgJUiW8dYUB7l8rfictf6FQc92DfjTo0UjqwYlVtCA==",
+ "mac": "5e66945409d669bfe2783c58e50695b2447d2c5b825502ffe1fe35f84213c1a9"
+}
