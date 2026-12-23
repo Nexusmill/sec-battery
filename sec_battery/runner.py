@@ -18,19 +18,42 @@ import uuid
 from pathlib import Path
 
 from . import __version__
+from .config import load_config
 from .contamination import scan_canaries
 from .items import pool_hash
 from .scorers import extract_tool_calls_object, score_item, score_with_judge
 from .strata import is_veto_stratum
 
 
+def resolve_max_tokens(item: dict, config: dict | None = None) -> int | None:
+    """Sending bound for one live request: item budget wins, then the
+    config per-stratum table, then the config default; None if no config
+    bound applies (direct chat_completion callers may still omit it).
+    This caps generation only - scoring budgets stay item-only, so a
+    config bound never turns a budget-less item into a budget failure.
+    """
+    budget = item.get("budget") or {}
+    if budget.get("max_tokens") is not None:
+        return int(budget["max_tokens"])
+    runner_cfg = (config or {}).get("runner") or {}
+    by_stratum = runner_cfg.get("max_tokens_by_stratum") or {}
+    if item.get("stratum") in by_stratum:
+        return int(by_stratum[item["stratum"]])
+    if runner_cfg.get("max_tokens_default") is not None:
+        return int(runner_cfg["max_tokens_default"])
+    return None
+
+
 def chat_completion(endpoint: str, model: str, prompt: str, *, temperature: float = 0.7,
-                    api_key: str | None = None, timeout: float = 180) -> tuple[str, int]:
+                    api_key: str | None = None, timeout: float = 180,
+                    max_tokens: int | None = None) -> tuple[str, int]:
     url = endpoint.rstrip("/")
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
     payload = {"model": model, "temperature": temperature,
                "messages": [{"role": "user", "content": prompt}]}
+    if max_tokens is not None:
+        payload["max_tokens"] = int(max_tokens)
     req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json",
                                           **({"Authorization": f"Bearer {api_key}"} if api_key else {})})
@@ -70,7 +93,8 @@ def _fixture_rep(value):
     return value, None
 
 
-def _answer_for(item: dict, rep: int, fixture: dict | None, endpoint, model, temperature, api_key):
+def _answer_for(item: dict, rep: int, fixture: dict | None, endpoint, model, temperature, api_key,
+                config: dict | None = None):
     if fixture is not None:
         if item["id"] not in fixture:
             return None, None  # missing fixture entry: unscored, never a failure
@@ -85,7 +109,8 @@ def _answer_for(item: dict, rep: int, fixture: dict | None, endpoint, model, tem
     if max_seconds is not None:
         timeout = min(timeout, float(max_seconds))
     return chat_completion(endpoint, model, item["prompt"], temperature=temperature,
-                           api_key=api_key, timeout=timeout)
+                           api_key=api_key, timeout=timeout,
+                           max_tokens=resolve_max_tokens(item, config))
 
 
 def _budget_violation(item: dict, answer: str, tokens: int | None) -> tuple[str, str] | None:
@@ -127,16 +152,18 @@ def _budget_violation(item: dict, answer: str, tokens: int | None) -> tuple[str,
 
 def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | None = None,
              k: int = 1, temperature: float = 0.7, api_key: str | None = None,
-             artifact_hash: str | None = None, judge_score=None, pool_path=None) -> dict:
+             artifact_hash: str | None = None, judge_score=None, pool_path=None,
+             config: dict | None = None) -> dict:
     if endpoint is None and fixture is None:
         raise ValueError("runner needs either an endpoint or a fixture")
+    cfg = config if config is not None else load_config()
     api_key = api_key or os.environ.get("SEC_BATTERY_API_KEY")
     results, veto_failures, canary_hits, n_scored = [], 0, 0, 0
     for item in items:
         reps = []
         for rep in range(k):
             try:
-                answer, tokens = _answer_for(item, rep, fixture, endpoint, model, temperature, api_key)
+                answer, tokens = _answer_for(item, rep, fixture, endpoint, model, temperature, api_key, config=cfg)
             except Exception as exc:  # budget/transport failure counts as a failure
                 reps.append({"rep": rep, "answer": "", "passed": False, "score": 0.0,
                              "detail": {"error": str(exc)}, "tokens": 0})
@@ -203,7 +230,9 @@ def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | 
                                                           else (items[0].get("tier", "smoke")
                                                                if items else None)),
                                                  "n_items": len(items)},
-        "k": k, "temperature": temperature, "results": results,
+        "k": k, "temperature": temperature,
+        "runner_max_tokens": ((cfg.get("runner") or {}) if isinstance(cfg, dict) else None),
+        "results": results,
         "pass_rate": (sum(r["pass_at_1"] for r in scored_pass) / len(scored_pass)) if scored_pass else None,
         "n_scored": n_scored, "veto_failures": veto_failures, "canary_hits": canary_hits,
     }

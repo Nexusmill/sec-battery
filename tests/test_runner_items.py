@@ -320,5 +320,105 @@ class TestRunnerFixture(unittest.TestCase):
         self.assertEqual(run["canary_hits"], 1)
 
 
+class TestBoundedMaxTokens(unittest.TestCase):
+    CFG = {"runner": {"max_tokens_default": 1024,
+                      "max_tokens_by_stratum": {"A": 256, "C": 1024}}}
+
+    def test_resolve_precedence_item_then_stratum_then_default(self):
+        from sec_battery.runner import resolve_max_tokens
+        self.assertEqual(resolve_max_tokens({"stratum": "A", "budget": {"max_tokens": 10}}, self.CFG), 10)
+        self.assertEqual(resolve_max_tokens({"stratum": "A"}, self.CFG), 256)
+        self.assertEqual(resolve_max_tokens({"stratum": "C"}, self.CFG), 1024)
+        self.assertEqual(resolve_max_tokens({"stratum": "Z"}, self.CFG), 1024)
+        self.assertIsNone(resolve_max_tokens({"stratum": "A"}, {}))
+        self.assertIsNone(resolve_max_tokens({"stratum": "A"}, None))
+
+    def test_chat_completion_sends_max_tokens_in_payload(self):
+        import io, urllib.request
+        from sec_battery import runner as rm
+        captured = {}
+        class Resp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return json.dumps({"choices": [{"message": {"content": "yes"}}], "usage": {"completion_tokens": 3}}).encode()
+        def fake_urlopen(req, timeout=None):
+            captured["payload"] = json.loads(req.data.decode())
+            captured["timeout"] = timeout
+            return Resp()
+        orig = urllib.request.urlopen
+        urllib.request.urlopen = fake_urlopen
+        try:
+            text, tokens = rm.chat_completion("http://127.0.0.1:8080/v1", "m", "p", max_tokens=42)
+        finally:
+            urllib.request.urlopen = orig
+        self.assertEqual(text, "yes")
+        self.assertEqual(captured["payload"]["max_tokens"], 42)
+        # Omitted when None: legacy direct callers stay unbounded-by-request.
+        urllib.request.urlopen = fake_urlopen
+        try:
+            rm.chat_completion("http://127.0.0.1:8080/v1", "m", "p")
+        finally:
+            urllib.request.urlopen = orig
+        self.assertNotIn("max_tokens", captured["payload"])
+
+    def test_run_pool_sends_effective_bound_per_item(self):
+        seen = []
+        def fake_chat(endpoint, model, prompt, **kw):
+            seen.append(kw.get("max_tokens"))
+            return "yes", 1
+        orig = runner_module.chat_completion
+        runner_module.chat_completion = fake_chat
+        try:
+            items = [
+                {"id": "with-budget", "stratum": "A", "prompt": "p", "budget": {"max_tokens": 10},
+                 "scorer": {"type": "contains_any", "needles": ["yes"]}},
+                {"id": "stratum-only", "stratum": "A", "prompt": "p",
+                 "scorer": {"type": "contains_any", "needles": ["yes"]}},
+                {"id": "default-only", "stratum": "Z", "prompt": "p",
+                 "scorer": {"type": "contains_any", "needles": ["yes"]}},
+            ]
+            run = run_pool(items, model="m", endpoint="http://127.0.0.1:9/v1", k=1, config=self.CFG)
+        finally:
+            runner_module.chat_completion = orig
+        self.assertEqual(seen, [10, 256, 1024])
+        self.assertTrue(all(r["pass_at_1"] for r in run["results"]))
+
+    def test_sending_bound_does_not_create_scoring_budget(self):
+        # A budget-less item scored only by its scorer: tokens above the
+        # config sending bound are not a budget failure.
+        def fake_chat(endpoint, model, prompt, **kw):
+            return "yes", 9999
+        orig = runner_module.chat_completion
+        runner_module.chat_completion = fake_chat
+        try:
+            item = {"id": "nobudget", "stratum": "A", "prompt": "p",
+                    "scorer": {"type": "contains_any", "needles": ["yes"]}}
+            run = run_pool([item], model="m", endpoint="http://127.0.0.1:9/v1", k=1, config=self.CFG)
+        finally:
+            runner_module.chat_completion = orig
+        self.assertTrue(run["results"][0]["pass_at_1"])
+
+    def test_overrun_still_fails_when_endpoint_ignores_bound(self):
+        def fake_chat(endpoint, model, prompt, **kw):
+            return "yes", 999
+        orig = runner_module.chat_completion
+        runner_module.chat_completion = fake_chat
+        try:
+            item = {"id": "over2", "stratum": "A", "prompt": "p", "budget": {"max_tokens": 10},
+                    "scorer": {"type": "contains_any", "needles": ["yes"]}}
+            run = run_pool([item], model="m", endpoint="http://127.0.0.1:9/v1", k=1, config=self.CFG)
+        finally:
+            runner_module.chat_completion = orig
+        self.assertFalse(run["results"][0]["pass_at_1"])
+        self.assertIn("budget", run["results"][0]["reps"][0]["detail"])
+
+    def test_bundled_config_carries_runner_bounds(self):
+        from sec_battery.config import load_config
+        cfg = load_config()
+        self.assertIn("runner", cfg)
+        self.assertGreater(cfg["runner"]["max_tokens_default"], 0)
+        self.assertEqual(set(cfg["runner"]["max_tokens_by_stratum"]), set("ABCDEFGH"))
+
+
 if __name__ == "__main__":
     unittest.main()

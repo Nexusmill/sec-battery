@@ -32,7 +32,8 @@ def _run(args) -> int:
     # environment variable (run_pool), never from argv.
     run = run_pool(items, model=args.model, endpoint=args.endpoint, fixture=fixture,
                    k=args.k, temperature=args.temperature,
-                   artifact_hash=args.artifact_hash, pool_path=args.items)
+                   artifact_hash=args.artifact_hash, pool_path=args.items,
+                   config=load_config(args.config) if getattr(args, "config", None) else None)
     write_run(run, args.out)
     print(f"{args.out}: pass_rate={run['pass_rate']} n={len(run['results'])} "
           f"veto_failures={run['veto_failures']} canary_hits={run['canary_hits']}")
@@ -95,6 +96,7 @@ def main(argv=None) -> int:
     p.add_argument("--items", required=True); p.add_argument("--out", required=True)
     p.add_argument("--fixture"); p.add_argument("--artifact-hash")
     p.add_argument("--k", type=int, default=1); p.add_argument("--temperature", type=float, default=0.7)
+    p.add_argument("--config", help="config JSON overriding bundled runner/verdict defaults")
     p.set_defaults(func=_run)
 
     p = sub.add_parser("compare")
