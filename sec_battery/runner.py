@@ -104,7 +104,7 @@ def _answer_for(item: dict, rep: int, fixture: dict | None, endpoint, model, tem
                 return None, None  # fixture has no answer for this rep: unscored
             return _fixture_rep(value[rep])
         return _fixture_rep(value)
-    timeout = 180.0
+    timeout = float((config or {}).get("runner", {}).get("request_timeout_s", 180.0))
     max_seconds = (item.get("budget") or {}).get("max_seconds")
     if max_seconds is not None:
         timeout = min(timeout, float(max_seconds))
