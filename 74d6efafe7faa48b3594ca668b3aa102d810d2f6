@@ -1,0 +1,38 @@
+{
+ "type": "CLEAR",
+ "commit": "74d6efafe7faa48b3594ca668b3aa102d810d2f6",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261223-155220",
+ "files": {
+  "config/default.json": {
+   "sha": "8aaa1bbda694ba934c9c54a533e5be909c300b28059ccfe0f415b9bca7d3bd22",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261223-155217",
+   "artifact": ".adversary\\reviews\\gate_20261223-155217.md"
+  },
+  "sec_battery/runner.py": {
+   "sha": "fecab7a30ee628b3a2e541bf75ed240253437b4a144c1e1150e96769855d1cd8",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261223-155217",
+   "artifact": ".adversary\\reviews\\gate_20261223-155217.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261223-155217.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 1950, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['config/default.json', 'sec_battery/runner.py'] | prompt: gate/adversary-review/gemini-25-flash@2 (cache) | caller: unknown\r\n\r\nI reviewed both staged files in this change set:\r\n\r\nIn `config/default.json`, I verified that the JSON formatting is valid, that numeric normalization (e.g. `0.80` to `0.8`) preserves identical floating point values, that the `primary_weights` continue to sum to 1.0 across strata A through E, that all strata A through H are mapped in `max_tokens_by_stratum`, and that the new configuration field `request_timeout_s` is a positive numeric value (900 seconds) matching expected runner schemas.\r\n\r\nIn `sec_battery/runner.py`, I checked the change to `_answer_for` at line 107 where `timeout` is extracted from `config`. I verified that `(config or {}).get(\"runner\", {}).get(\"request_timeout_s\", 180.0)` safely falls back to the previous default of `180.0` when `config` is `None` or lacks `\"runner\"` or `\"request_timeout_s\"`. I also confirmed that casting to `float` correctly handles integer or float timeout values from JSON, that item-level budget overrides via `max_seconds` still correctly clamp `timeout` via `min(timeout, float(max_seconds))`, and that downstream call signatures remain compatible. No logic or contract defects were found.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261223-155217.md": {
+   "embedded": "1c116a7234893be3b485029e315970a185abd0b8ffef6bf8484eab4d6c3deb56",
+   "disk": "1c116a7234893be3b485029e315970a185abd0b8ffef6bf8484eab4d6c3deb56"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "b78ec2cceeb750b55e82281dc24d5adc5b190338e4d73d155398281b0b6d1199",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "tHw8i2jnUl1t5i/wod3aDrRK6TJIewsYN6s7HY97pLbv30MP2f26KxuCGk0p8sJe2s73rR7J5u1grAD9HvB8BQ==",
+ "mac": "e5f4206f5ab5f2414389396352a18306ae5cce30314210d7f10d0e99719c9f95"
+}
