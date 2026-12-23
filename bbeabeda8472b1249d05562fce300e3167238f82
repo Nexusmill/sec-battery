@@ -1,0 +1,59 @@
+{
+ "type": "CLEAR",
+ "commit": "bbeabeda8472b1249d05562fce300e3167238f82",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261222-182825",
+ "files": {
+  "config/default.json": {
+   "sha": "0ba47ee0ebc133a7536f4c8c1120edb04b35ca2a1687d43ac2e4e3f24679a12c",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261222-182820",
+   "artifact": ".adversary\\reviews\\gate_20261222-182820.md"
+  },
+  "sec_battery/cli.py": {
+   "sha": "34526b658b3cdc653d6e9f7b3a724110a4994a972377b5e7fc8b084f153a8c00",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261222-182820",
+   "artifact": ".adversary\\reviews\\gate_20261222-182820.md"
+  },
+  "sec_battery/config.py": {
+   "sha": "24be78d874ed5786a367dd1ea557c7a4a7156f1b4f7067f11b7c4473720bb2e5",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261222-182820",
+   "artifact": ".adversary\\reviews\\gate_20261222-182820.md"
+  },
+  "sec_battery/runner.py": {
+   "sha": "f2b274943fedcd967b5fc27e1c22d43698a37fbaea38910d0d42cd221d412f03",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261222-182820",
+   "artifact": ".adversary\\reviews\\gate_20261222-182820.md"
+  },
+  "tests/test_runner_items.py": {
+   "sha": "ad81db5b1dc42a22b449c85c5d380fbb43190f49e740083697d570091a9fdc90",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261222-182820",
+   "artifact": ".adversary\\reviews\\gate_20261222-182820.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261222-182820.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 6511, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['config/default.json', 'sec_battery/cli.py', 'sec_battery/config.py', 'sec_battery/runner.py', 'tests/test_runner_items.py'] | prompt: gate/adversary-review/gemini-25-flash@2 (langfuse) | caller: unknown\r\n\r\nI reviewed all five staged files in this change set:\r\n\r\nIn `config/default.json`, I verified that the new `\"runner\"` block adheres to valid JSON syntax, correctly specifies `\"max_tokens_default\": 1024`, and maps strata A through H to expected token bounds in `\"max_tokens_by_stratum\"`.\r\n\r\nIn `sec_battery/config.py`, I verified that `DEFAULT_CONFIG` matches `config/default.json` verbatim to prevent configuration drift during fallback when the bundled file is missing.\r\n\r\nIn `sec_battery/cli.py`, I checked the added `--config` CLI option under the `run` subparser, confirming that `getattr(args, \"config\", None)` safely handles both omitted and provided flags, passing `load_config(args.config)` or `None` to `run_pool`.\r\n\r\nIn `sec_battery/runner.py`, I examined `resolve_max_tokens`, ensuring proper precedence order (item budget `max_tokens` over stratum map over runner default), type safety via `int()`, and safe handling of missing budget or stratum entries. I also verified that `chat_completion` only includes `\"max_tokens\"` in the JSON payload when non-None, that `_answer_for` propagates `config` correctly, and that `run_pool` falls back to `load_config()` when `config` is omitted while attaching `runner_max_tokens` to the run artifact.\r\n\r\nIn `tests/test_runner_items.py`, I checked the `TestBoundedMaxTokens` test suite, verifying test coverage for precedence resolution, HTTP payload construction, per-item token limits, decoupling of generation limits from scoring budgets, and bundled default alignment.\r\n\r\nNo defects were identified.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261222-182820.md": {
+   "embedded": "a1863497a78ad14738e18461d3b0e9af71d1ee2e6acb360bff23137455845cb5",
+   "disk": "a1863497a78ad14738e18461d3b0e9af71d1ee2e6acb360bff23137455845cb5"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "5e66945409d669bfe2783c58e50695b2447d2c5b825502ffe1fe35f84213c1a9",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "6VhC5kFSJX9NPW1iQQHIdp09OWzOZ6dO88v1OYym2JqW8ugl6wZRgCqqpVq34trNkcUfg0GD2JTiuoHmkl0WAw==",
+ "mac": "b78ec2cceeb750b55e82281dc24d5adc5b190338e4d73d155398281b0b6d1199"
+}
