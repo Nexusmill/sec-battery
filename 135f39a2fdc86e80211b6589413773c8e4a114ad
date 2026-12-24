@@ -1,0 +1,38 @@
+{
+ "type": "CLEAR",
+ "commit": "135f39a2fdc86e80211b6589413773c8e4a114ad",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-080249",
+ "files": {
+  "sec_battery/verdict.py": {
+   "sha": "7f3d36226028e6439022807fddfd89e6975d2b28d65ed68572b9e12a3d4ef963",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-080246",
+   "artifact": ".adversary\\reviews\\gate_20261224-080246.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "667962698162bc80475e764acb2ea1513bd2d8a041547e8143fda0a58fef16c4",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-080246",
+   "artifact": ".adversary\\reviews\\gate_20261224-080246.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-080246.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 6649, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['sec_battery/verdict.py', 'tests/test_verdict.py'] | prompt: gate/adversary-review/gemini-25-flash@2 (cache) | caller: unknown\r\n\r\nIn `sec_battery/verdict.py`, I reviewed the gating logic around historical comparisons lacking a `config_hash`. Specifically, I checked whether `legacy_missing_ch` correctly routes passing replicated runs to `NO CHANGE` with the `HOLD (provisional improved - legacy_unverified)` decision status, ensuring promotion-eligible `IMPROVED` verdicts cannot be granted without configuration provenance. I also verified that recursive replicate validation still succeeds (`replicate_ok` remains true when opt-in is passed), that safety guardrails (veto failures, regressions, canaries) continue to take precedence over the legacy hold branch, and that the returned dictionary keys `legacy_missing_config_hash` and `legacy_unverified` are properly typed booleans.\r\n\r\nIn `tests/test_verdict.py`, I examined `test_legacy_opt_in_reaches_the_replicate_recheck` to ensure the test assertions match the updated verdict contract (`NO CHANGE` verdict, `replicate_ok` set to true, and both legacy status flags set to true), verifying no inverted assertions or unintended side effects on adjacent test cases.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-080246.md": {
+   "embedded": "d5530bc2b4ead04c6370c4b0c1fd255ea551eebd39b06372e223d8523de9b519",
+   "disk": "d5530bc2b4ead04c6370c4b0c1fd255ea551eebd39b06372e223d8523de9b519"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "4ed27c064c18ddeae1208c6922263a4f00bd55be6854ab9c860e2891c594dcab",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "3qqZ+1/vqSpwH74oWLIA2H9lj1kce2bkAh4+fyjMpXDW07E3nt8WS/I3mb952+0I259L1z2ZMjloPN/hqFsjDA==",
+ "mac": "71e843ac2bea09f6c7e8af5d1765b0adef4c9f67c52b965242322a2468b59da0"
+}
