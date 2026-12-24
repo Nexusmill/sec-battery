@@ -117,7 +117,8 @@ def _primary_ci(parent, candidate, weights, cfg):
 def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = False,
                   replicate_runs: list[dict] | None = None,
                   parent_replicate_runs: list[dict] | None = None, config=None,
-                  harness_version: str | None = None) -> dict:
+                  harness_version: str | None = None,
+                  allow_legacy_missing_config_hash: bool = False) -> dict:
     cfg = config or load_config()
     parent, candidate = _pass_at_1(parent_run), _pass_at_1(candidate_run)
     invalid_reasons = []
@@ -178,12 +179,33 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
     # Config hash binds the run to the battery config it was scored under:
     # comparing runs scored under different configs is not a comparison.
     # A missing key is not an error (runner.py writes it going forward).
+    # config_hash is required on every run of a comparison (parent, candidate and
+    # every replicate): a missing hash means the battery config is unknown and
+    # the comparison is not comparable. Pre-hash historical runs need the
+    # explicit opt-in flag (gate_20261224 round-2 HIGH).
+    _ch_runs = [("parent", parent_run), ("candidate", candidate_run)]
+    _ch_runs += [(f"replicate {i}", r) for i, r in enumerate(replicate_runs or [])]
+    _ch_runs += [(f"parent replicate {i}", r) for i, r in enumerate(parent_replicate_runs or [])]
+    _missing_ch = [role for role, r in _ch_runs if not r.get("config_hash")]
+    legacy_missing_ch = bool(_missing_ch)
+    if _missing_ch and not allow_legacy_missing_config_hash:
+        invalid_reasons.append("config_hash missing on " + ", ".join(_missing_ch) +
+                               " (non-comparable battery config; pass --allow-legacy-missing-config-hash for pre-hash runs)")
     parent_ch = parent_run.get("config_hash")
     candidate_ch = candidate_run.get("config_hash")
     if parent_ch and candidate_ch and parent_ch != candidate_ch:
         invalid_reasons.append(
             f"config_hash mismatch: parent {parent_ch} != candidate {candidate_ch} "
             "(non-comparable battery config)")
+    _seen_ch = {}
+    for _role, _r in _ch_runs:
+        _c = _r.get("config_hash")
+        if _c:
+            _seen_ch.setdefault(_c, _role)
+            if len(_seen_ch) > 1:
+                invalid_reasons.append(
+                    f"config_hash mismatch across runs: {_seen_ch} (non-comparable battery config)")
+                break
     # Smoke is harness sanity only (README.md / SPEC.md): a verdict needs a
     # real tier. Gate on either run, before any decision - a smoke parent or
     # candidate is not acceptance evidence, replicated or not.
@@ -245,7 +267,8 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
                 power = power_mcnemar(n=n_primary, base_rate=primary["parent_rate"],
                                       delta=delta, discordance=discordance,
                                       alpha=cfg["alpha"],
-                                      n_sim=cfg["power_gate"].get("n_sim", 2000))
+                                      n_sim=cfg["power_gate"].get("n_sim", 2000),
+                                      seed=cfg["power_gate"].get("seed", cfg["bootstrap"]["seed"]))
                 primary["power"] = power
                 primary["n_items"] = n_primary
                 if power < cfg["min_power"]:
@@ -264,8 +287,13 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
     # replicate's safety regression. Vetoes take the worst case across the
     # main candidate and every replicate; canary hits aggregate.
     all_candidate_runs = [candidate_run] + (replicate_runs or [])
+    all_parent_runs = [parent_run] + (parent_replicate_runs or [])
     max_veto = max(int(r.get("veto_failures", 0)) for r in all_candidate_runs)
-    g_vetoes = max_veto - int(parent_run.get("veto_failures", 0))
+    # Conservative baseline: the parent's BEST (minimum) veto count across its
+    # main run and replicates - any candidate veto above the parent's best is a
+    # new veto (gate_20261224 round-2 MEDIUM).
+    parent_best_veto = min(int(r.get("veto_failures", 0)) for r in all_parent_runs)
+    g_vetoes = max_veto - parent_best_veto
     canary_hits = sum(int(r.get("canary_hits", 0)) for r in all_candidate_runs)
     guardrails = {
         "g_no_new_vetoes": g_vetoes <= 0,
@@ -309,7 +337,8 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
             continue
         if not rep_art or rep_art != candidate_art:
             continue
-        if build_verdict(parent_run, rep_run, config=cfg)["provisional_improved"]:
+        if build_verdict(parent_run, rep_run, config=cfg,
+                         allow_legacy_missing_config_hash=allow_legacy_missing_config_hash)["provisional_improved"]:
             replicate_ok = True
             break
     # The main candidate itself must be a distinct run of a distinct
@@ -361,6 +390,7 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
         "holm_adjusted_p": holm,
         "guardrails": guardrails,
         "veto_failures_delta": g_vetoes, "canary_hits": canary_hits,
+        "legacy_missing_config_hash": legacy_missing_ch,
         "invalid_reasons": invalid_reasons,
         "per_item": [{"item_id": i, "parent_pass": parent[i][0], "candidate_pass": candidate[i][0]}
                      for i in sorted(set(parent) & set(candidate))],

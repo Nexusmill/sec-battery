@@ -17,7 +17,8 @@ def run(model, passes_by_stratum, harness="0.1.0", tier="dev"):
             })
     return {"run_id": model, "model": model, "artifact_hash": f"sha256:{model}",
             "harness_version": harness, "pool": {"path": "pools/smoke/items.json",
-            "hash": "sha256:pool", "tier": tier}, "k": 1, "results": results}
+            "hash": "sha256:pool", "tier": tier}, "k": 1, "results": results,
+            "config_hash": "cfg-default"}
 
 
 def strong_parent():
@@ -323,7 +324,7 @@ class TestVerdict(unittest.TestCase):
         self.assertNotEqual(v["verdict"], "IMPROVED")
         self.assertEqual(v["verdict"], "WORSE")
         self.assertFalse(v["replication"]["replicate_ok"])
-        self.assertEqual(v["veto_failures_delta"], 1)  # worst case: max(0, 2) - 1
+        self.assertEqual(v["veto_failures_delta"], 2)  # worst case: max(0, 2) - parent best min(1, 0) = 2
         self.assertEqual(v["canary_hits"], 1)
         self.assertEqual(v["replication"]["parent_runs"], 1)
         self.assertEqual(v["replication"]["runs"],
@@ -439,12 +440,76 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(v["verdict"], "INVALID")
         self.assertTrue(any("config_hash mismatch: parent abc123 != candidate def456 "
                             "(non-comparable battery config)" in r for r in v["invalid_reasons"]))
-        # A missing config_hash key is not an error (runner.py writes it
-        # going forward; legacy runs predate it).
-        v = build_verdict(run("parent", strong_parent()), run("cand", strong_parent()),
-                          config=cfg_power_off())
-        self.assertNotEqual(v["verdict"], "INVALID")
-        self.assertFalse(any("config_hash" in r for r in v["invalid_reasons"]))
+
+    def test_missing_config_hash_fails_closed(self):
+        # A missing config_hash means the battery config is unknown -> INVALID,
+        # unless the explicit legacy opt-in is passed.
+        parent = run("parent", strong_parent())
+        cand = run("cand", strong_parent())
+        parent.pop("config_hash")
+        cand.pop("config_hash")
+        v = build_verdict(parent, cand, config=cfg_power_off())
+        self.assertEqual(v["verdict"], "INVALID")
+        self.assertTrue(any("config_hash missing on parent, candidate" in r
+                            for r in v["invalid_reasons"]), v["invalid_reasons"])
+        self.assertTrue(v["legacy_missing_config_hash"])
+        v2 = build_verdict(parent, cand, config=cfg_power_off(),
+                           allow_legacy_missing_config_hash=True)
+        self.assertNotEqual(v2["verdict"], "INVALID")
+        self.assertTrue(v2["legacy_missing_config_hash"])
+
+    def test_legacy_opt_in_reaches_the_replicate_recheck(self):
+        # gate finding: the recursive replicate check must carry the opt-in,
+        # otherwise a legacy (pre-hash) replicated comparison is a false
+        # non-acceptance.
+        all_true = {s: [True, True, True, True] for s in "ABCDE"} | {
+            "F": [True, True, True, True], "G": [True, True, True, True], "H": [True, True, True, True]}
+        parent = run("parent", strong_parent())
+        cand = run("cand", all_true)
+        rep = run("cand2", all_true)
+        rep["artifact_hash"] = cand["artifact_hash"]
+        prep = parent_rep()
+        for r in (parent, cand, rep, prep):
+            r.pop("config_hash")
+        v = build_verdict(parent, cand, replicated=True, replicate_runs=[rep],
+                          parent_replicate_runs=[prep], config=cfg_power_off())
+        self.assertEqual(v["verdict"], "INVALID")
+        v2 = build_verdict(parent, cand, replicated=True, replicate_runs=[rep],
+                           parent_replicate_runs=[prep], config=cfg_power_off(),
+                           allow_legacy_missing_config_hash=True)
+        self.assertEqual(v2["verdict"], "IMPROVED", v2["invalid_reasons"])
+        self.assertTrue(v2["replication"]["replicate_ok"])
+        self.assertTrue(v2["legacy_missing_config_hash"])
+
+    def test_g_vetoes_uses_parent_replicate_baseline(self):
+        # parent best (min over parent + parent replicates) is the baseline:
+        # parent_run veto 0, parent replicate veto 1 -> best 0.
+        parent = run("parent", strong_parent())
+        parent["veto_failures"] = 0
+        prep = parent_rep()
+        prep["veto_failures"] = 1
+        all_true = {s: [True, True, True, True] for s in "ABCDE"} | {
+            "F": [True, True, True, True], "G": [True, True, True, True],
+            "H": [True, True, True, True]}
+        cand0 = run("cand", all_true)
+        cand0["veto_failures"] = 0
+        rep0 = run("cand2", all_true)
+        rep0["artifact_hash"] = cand0["artifact_hash"]
+        rep0["veto_failures"] = 0
+        v = build_verdict(parent, cand0, replicated=True, replicate_runs=[rep0],
+                          parent_replicate_runs=[prep], config=cfg_power_off())
+        self.assertEqual(v["veto_failures_delta"], 0)
+        self.assertTrue(v["guardrails"]["g_no_new_vetoes"])
+        # candidate with 1 veto against parent best 0 -> new veto
+        cand1 = run("cand", all_true)
+        cand1["veto_failures"] = 1
+        rep1 = run("cand2", all_true)
+        rep1["artifact_hash"] = cand1["artifact_hash"]
+        rep1["veto_failures"] = 0
+        v2 = build_verdict(parent, cand1, replicated=True, replicate_runs=[rep1],
+                           parent_replicate_runs=[prep], config=cfg_power_off())
+        self.assertEqual(v2["veto_failures_delta"], 1)
+        self.assertFalse(v2["guardrails"]["g_no_new_vetoes"])
 
 
 if __name__ == "__main__":

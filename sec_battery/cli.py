@@ -66,7 +66,9 @@ def _compare(args) -> int:
                              for p in (args.parent_replicate or [])] or None
     verdict = build_verdict(parent, candidate, replicated=args.replicated,
                             replicate_runs=replicate_runs,
-                            parent_replicate_runs=parent_replicate_runs, config=cfg)
+                            parent_replicate_runs=parent_replicate_runs, config=cfg,
+                            allow_legacy_missing_config_hash=getattr(
+                                args, "allow_legacy_missing_config_hash", False))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
@@ -106,6 +108,8 @@ def main(argv=None) -> int:
     p.add_argument("--parent", required=True); p.add_argument("--candidate", required=True)
     p.add_argument("--out", required=True); p.add_argument("--config")
     p.add_argument("--replicated", action="store_true")
+    p.add_argument("--allow-legacy-missing-config-hash", action="store_true",
+                   help="opt-in for pre-hash historical runs: accept runs that carry no config_hash")
     p.add_argument("--replicate", action="append", default=None,
                    help="second independent candidate run JSON (repeatable); IMPROVED requires one")
     p.add_argument("--parent-replicate", action="append", default=None,
