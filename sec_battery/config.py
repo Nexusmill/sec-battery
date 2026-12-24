@@ -25,9 +25,10 @@ DEFAULT_CONFIG: dict = {
     # Runner sending bound: caps generation so <think> blocks cannot run
     # unbounded. Item budget.max_tokens wins, then this per-stratum table,
     # then max_tokens_default. Scoring budget stays item-only.
-    "runner": {"max_tokens_default": 1024,
-               "max_tokens_by_stratum": {"A": 256, "B": 512, "C": 1024, "D": 512,
-                                         "E": 512, "F": 1024, "G": 256, "H": 256}},
+    "runner": {"max_tokens_default": 32768,
+               "max_tokens_by_stratum": {"A": 32768, "B": 32768, "C": 49152, "D": 32768,
+                                         "E": 32768, "F": 49152, "G": 32768, "H": 32768},
+               "request_timeout_s": 900},
 }
 
 
