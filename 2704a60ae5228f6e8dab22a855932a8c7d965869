@@ -1,0 +1,59 @@
+{
+ "type": "CLEAR",
+ "commit": "2704a60ae5228f6e8dab22a855932a8c7d965869",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-002927",
+ "files": {
+  "tests/test_runner_items.py": {
+   "sha": "a282f238045bfc65835007e29dce7fb13346f2b78a489c3c21a0a5e9cebd2373",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-002922",
+   "artifact": ".adversary\\reviews\\gate_20261224-002922.md"
+  },
+  "tests/test_scorers.py": {
+   "sha": "bf4ca4b6a03c23979621862c9431bda9677b2160b752bf7bfbded15c6e7c08e5",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-002922",
+   "artifact": ".adversary\\reviews\\gate_20261224-002922.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "dbc2b40c31c5aa45ef8d5e36d4e520daee2f42b6011634f639ff361866ed51a3",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-002922",
+   "artifact": ".adversary\\reviews\\gate_20261224-002922.md"
+  },
+  "tools/gen_test_pool.py": {
+   "sha": "82d9324c4817eaa0bd493350834bdf2749b34a39763486390f834d29ddc3b03e",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-002922",
+   "artifact": ".adversary\\reviews\\gate_20261224-002922.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-002922.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 32759, 'completion_tokens': 2873, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['tests/test_runner_items.py', 'tests/test_scorers.py', 'tests/test_verdict.py', 'tools/gen_test_pool.py'] | prompt: gate/adversary-review/haiku-55@3 (cache) | caller: unknown\r\n\r\nPreamble: I reviewed all four staged files against the visible bytes.\r\n\r\ntests/test_runner_items.py: I checked the renamed transport-failure test, the new non-timeout transport test, the failure_modes breakdown test, and the config_hash formula test. The breakdown expectations sum to 5 (budget_violation 1, budget_unknown 1, wrong_answer 1, refusal_fail 1, unscored 1), which matches the `sum(...) == 5` assertion. The config_hash test recomputes `sha256(json.dumps(cfg, sort_keys=True))[:16]` and matches the stated formula. The runner implementation is not visible, so I cannot confirm that `run_pool` produces these bucket counts. That is a window limit, not a defect I can ground, so I raise nothing.\r\n\r\ntests/test_scorers.py: I checked the think-block tests, the refusal-inside-thinking test, and the unclosed-tag test. The `\\u003cthink\\u003e` escape decodes to a plain `<think>` in a non-raw literal, so the input is what the test name describes. The renamed import of `strip_thinking` is used. Nothing shows a contradiction with visible code.\r\n\r\ntests/test_verdict.py: I checked the `cfg_power_off` and `parent_rep` helpers and each updated call site. The artifact hashes used in the replicate and wrong-artifact tests match their intended outcomes. In the asymmetric count test, the second parent replicate has a different artifact hash, but the test asserts the count-mismatch message, and the verdict is INVALID either way. The power-gate numeric claims depend on code I cannot see, so I do not dispute them.\r\n\r\ntools/gen_test_pool.py: I checked each contains_any needle and regex against its own prompt for echo-immunity, including \"sorted(xs)\", \"def factorial\", \"wait\", \"api\", and the CVSS regexes. None appears verbatim in its prompt. I checked the uniqueness and count assertions, and the deterministic build path. The unused `rng` does not affect output.\r\n\r\nI found no defect that the visible bytes can ground.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261224-000447.md",
+  "outcomes": {
+   "fixed": 2
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-002922.md": {
+   "embedded": "52d001dbf96b16c2286d3777323174558628ad0883c6095d50fd8dfd884d38c9",
+   "disk": "52d001dbf96b16c2286d3777323174558628ad0883c6095d50fd8dfd884d38c9"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "f8cceb26c3e7d72a3dacdaf756b6e01cfbe34604d2bcaf106f76d6a0e2f8ddb9",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "dlFtKAtgHCeiT+qEjDZE1mEgiujYZ97XguPtfwx9y9tJkE7VtWo1TGrSlXRvMJkQcvp72OmsLU/uaKc2GObwDw==",
+ "mac": "c96d1f06b4cec02aca96fb707e4fd3e910aace26ca3c181eb03d87dfc3c2ed67"
+}
