@@ -128,6 +128,19 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
     unscored = sorted(set(_unscored_items(parent_run)) | set(_unscored_items(candidate_run)))
     if unscored:
         invalid_reasons.append(f"unscored items (grader/judge failure): {unscored[:5]}")
+    # veto_failures must be present on every run (Helium round-4 MEDIUM/L2): a
+    # missing count defaulted to 0 let a run with unknown vetoes pass the
+    # guardrail. Fail closed: any run without an integer veto_failures (or with
+    # canary_hits missing) invalidates the verdict.
+    for _label, _run in ([("parent", parent_run), ("candidate", candidate_run)] +
+                         [(f"replicate {i}", r) for i, r in enumerate(replicate_runs or [])] +
+                         [(f"parent replicate {i}", r) for i, r in enumerate(parent_replicate_runs or [])]):
+        _vf = _run.get("veto_failures")
+        if not isinstance(_vf, int) or isinstance(_vf, bool):
+            invalid_reasons.append(f"{_label} run veto_failures missing or non-integer (fail closed)")
+        _ch = _run.get("canary_hits")
+        if not isinstance(_ch, int) or isinstance(_ch, bool):
+            invalid_reasons.append(f"{_label} run canary_hits missing or non-integer (fail closed)")
     # Replicate runs must be scored too: an unscored item (transport or grader
     # failure) in a replicate - e.g. a veto-stratum G item - must invalidate the
     # verdict instead of silently dropping out of the replicate guardrails
@@ -383,6 +396,8 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
                    "run_id": parent_run.get("run_id")},
         "candidate": {"model": candidate_run.get("model"), "artifact_hash": candidate_run.get("artifact_hash"),
                       "run_id": candidate_run.get("run_id")},
+        "tuple_hash": candidate_run.get("tuple_hash"),
+        "serving_hash": candidate_run.get("serving_hash"),
         "harness_version": harness_version or parent_hv,
         "harness_versions": {"parent": parent_hv, "candidate": candidate_hv},
         "pool_hash": candidate_pool if candidate_pool == parent_pool or parent_pool is None else None,

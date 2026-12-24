@@ -78,6 +78,59 @@ def clustered_bootstrap_ci(pairs: Sequence[tuple[int, int]], clusters: Sequence[
     return (lo, hi)
 
 
+def power_mcnemar_clustered(cluster_sizes, rho: float = 0.1, base_rate: float = 0.77,
+                            delta: float = 0.05, discordance: float = 0.1,
+                            alpha: float = 0.05, n_sim: int = 2000, seed: int = 20261222) -> float:
+    """Cluster-aware simulated exact-McNemar power (Helium round-3 H1).
+
+    Each cluster draws its own outcome-probability vector from a Dirichlet
+    distribution centred on the item outcome probabilities with concentration
+    (1/rho - 1) (intra-cluster correlation rho), then its items draw from that
+    vector. rho = 0 reduces to independent items (power_mcnemar)."""
+    sizes = [int(m) for m in cluster_sizes]
+    if not sizes or any(m <= 0 for m in sizes):
+        raise ValueError("cluster_sizes must be positive integers")
+    if not 0 <= rho < 1:
+        raise ValueError("rho must be in [0, 1)")
+    if not 0 <= base_rate <= 1 or not 0 <= discordance <= 1:
+        raise ValueError("base_rate and discordance must be in [0, 1]")
+    if abs(delta) > discordance:
+        raise ValueError("abs(delta) cannot exceed discordance")
+    p01, p10 = (discordance + delta) / 2, (discordance - delta) / 2
+    p11 = max(0.0, base_rate - p10)
+    p00 = max(0.0, 1 - base_rate - p01)
+    total = p11 + p10 + p01 + p00
+    if total <= 0:
+        raise ValueError("degenerate outcome probabilities")
+    probs = [p11 / total, p10 / total, p01 / total, p00 / total]
+    rng = random.Random(seed)
+    if rho == 0:
+        return power_mcnemar(n=sum(sizes), base_rate=base_rate, delta=delta,
+                             discordance=discordance, alpha=alpha, n_sim=n_sim, seed=seed)
+    conc = 1.0 / rho - 1.0
+    hits = 0
+    for _ in range(n_sim):
+        b = c = 0
+        for m in sizes:
+            gs = [rng.gammavariate(max(probs[k] * conc, 1e-9), 1.0) for k in range(4)]
+            s = sum(gs)
+            q = [g / s for g in gs]
+            for _i in range(m):
+                r = rng.random()
+                acc = 0.0
+                for k, qk in enumerate(q):
+                    acc += qk
+                    if r < acc:
+                        if k == 1:
+                            b += 1
+                        elif k == 2:
+                            c += 1
+                        break
+        if mcnemar_exact(b, c) < alpha:
+            hits += 1
+    return hits / n_sim
+
+
 def power_mcnemar(n: int, base_rate: float, delta: float, discordance: float,
                   alpha: float = 0.05, n_sim: int = 2000, seed: int = 20261222) -> float:
     """Simulated exact-McNemar power.

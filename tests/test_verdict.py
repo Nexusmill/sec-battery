@@ -18,7 +18,7 @@ def run(model, passes_by_stratum, harness="0.1.0", tier="dev"):
     return {"run_id": model, "model": model, "artifact_hash": f"sha256:{model}",
             "harness_version": harness, "pool": {"path": "pools/smoke/items.json",
             "hash": "sha256:pool", "tier": tier}, "k": 1, "results": results,
-            "config_hash": "cfg-default"}
+            "config_hash": "cfg-default", "veto_failures": 0, "canary_hits": 0}
 
 
 def strong_parent():
@@ -42,6 +42,21 @@ def parent_rep(artifact_hash="sha256:parent"):
 
 
 class TestVerdict(unittest.TestCase):
+    def test_missing_veto_failures_is_invalid(self):
+        parent = run("parent", strong_parent())
+        cand = run("cand", {s: [True, True, True, True] for s in "ABCDE"} | {"F": [True, True, True, True], "G": [True, True, True, True], "H": [True, True, True, True]})
+        del cand["veto_failures"]
+        v = build_verdict(parent, cand, replicated=False, config=cfg_power_off())
+        self.assertEqual(v["verdict"], "INVALID")
+        self.assertTrue(any("veto_failures" in r for r in v["invalid_reasons"]), v["invalid_reasons"])
+
+    def test_non_integer_veto_failures_is_invalid(self):
+        parent = run("parent", strong_parent())
+        cand = run("cand", {s: [True, True, True, True] for s in "ABCDE"} | {"F": [True, True, True, True], "G": [True, True, True, True], "H": [True, True, True, True]})
+        cand["veto_failures"] = "0"
+        v = build_verdict(parent, cand, replicated=False, config=cfg_power_off())
+        self.assertEqual(v["verdict"], "INVALID")
+
     def test_single_run_improvement_is_provisional_no_change(self):
         parent = run("parent", strong_parent())
         cand = run("cand", {s: [True, True, True, True] for s in "ABCDE"} | {"F": [True, True, True, True], "G": [True, True, True, True], "H": [True, True, True, True]})
