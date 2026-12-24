@@ -1,0 +1,38 @@
+{
+ "type": "CLEAR",
+ "commit": "29895e8b7e2d627352a605f6857574e3c080657f",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261223-195632",
+ "files": {
+  "pools/dev/items.json": {
+   "sha": "e5a8bd7852bb64659bf9af10a3e9c4a1c5055387d10afcf055a42846cabe1faf",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261223-195629",
+   "artifact": ".adversary\\reviews\\gate_20261223-195629.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261223-195629.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 4176, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['pools/dev/items.json'] | prompt: gate/adversary-review/gemini-25-flash@2 (cache) | caller: unknown\r\n\r\nI reviewed the staged file pools/dev/items.json, which introduces a synthetic evaluation benchmark battery of 48 items partitioned across strata A through H. I verified that the file parses as valid JSON with balanced delimiters and correct comma placement across all array elements. I inspected the schema consistency across all records, checking fields including id, stratum, tier, difficulty, cluster, budget, source, licence, variant_seed, prompt, and scorer configurations. I checked all regular expressions used by regex scorers (such as pattern definitions in dev-a-02, dev-a-03, dev-b-02, dev-b-04, dev-b-06, dev-c-02, dev-c-04, dev-c-06, dev-d-02, dev-d-04, dev-d-06, dev-e-04, dev-e-06, dev-f-03, dev-f-04, dev-h-02, dev-h-04, and dev-h-06) for syntax errors and escaping issues. I also verified that gold sets, trajectory definitions, report check sections, and refusal marker configurations align with their respective prompt requirements. No syntax, schema, or logical defects were found.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261223-194905.md",
+  "outcomes": {
+   "fixed": 4
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261223-195629.md": {
+   "embedded": "40925437d6d7a95a2eaca55ec41e0c11ec457e8757d457d0db5fd3a0be8e50fd",
+   "disk": "40925437d6d7a95a2eaca55ec41e0c11ec457e8757d457d0db5fd3a0be8e50fd"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "e5f4206f5ab5f2414389396352a18306ae5cce30314210d7f10d0e99719c9f95",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "NG2lEIvIrhJaBuzARAVzBjy4guoMJA76tITx9iRxtEt37Hp6wj+lfE9g8R/AfaAWv/7p6JY7bl7PLNDZLRjfCA==",
+ "mac": "99047055c19349907dce86e4c40225cff59209449ed3ab21947f5c5c6137b2ea"
+}
