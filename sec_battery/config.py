@@ -18,6 +18,7 @@ DEFAULT_CONFIG: dict = {
     "h_regression_pp": -0.02,      # H: paired CI lower bound must stay above this
     "alpha": 0.05,
     "min_power": 0.80,
+    "power_gate": {"enabled": True, "discordance": 0.1, "n_sim": 2000},
     "kappa_min": 0.70,
     "primary_weights": {"A": 0.20, "B": 0.25, "C": 0.20, "D": 0.15, "E": 0.20},
     "bootstrap": {"n_boot": 2000, "seed": 20261222},

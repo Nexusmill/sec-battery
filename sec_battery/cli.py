@@ -62,8 +62,11 @@ def _compare(args) -> int:
                   f"{overridden}; battery version changed (verdict records config_hash).",
                   file=sys.stderr)
     replicate_runs = [json.loads(Path(p).read_text()) for p in (args.replicate or [])] or None
+    parent_replicate_runs = [json.loads(Path(p).read_text())
+                             for p in (args.parent_replicate or [])] or None
     verdict = build_verdict(parent, candidate, replicated=args.replicated,
-                            replicate_runs=replicate_runs, config=cfg)
+                            replicate_runs=replicate_runs,
+                            parent_replicate_runs=parent_replicate_runs, config=cfg)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(verdict, indent=1) + "\n", encoding="utf-8")
@@ -105,6 +108,9 @@ def main(argv=None) -> int:
     p.add_argument("--replicated", action="store_true")
     p.add_argument("--replicate", action="append", default=None,
                    help="second independent candidate run JSON (repeatable); IMPROVED requires one")
+    p.add_argument("--parent-replicate", action="append", default=None,
+                   help="second independent parent (baseline) run JSON (repeatable); "
+                        "required, in matching count, when --replicated is used")
     p.set_defaults(func=_compare)
 
     p = sub.add_parser("validate"); p.add_argument("--items", required=True); p.set_defaults(func=_validate)

@@ -3,7 +3,8 @@ fixture, for offline / smoke use) and write a run JSON.
 
 One item, one prompt, k independent reps at the configured temperature.
 pass@1 is rep 0; pass@k is any rep passing. Budget failures count as
-failures, not missing data. Rubric items need a judge; without one they
+failures, not missing data. Transport errors (``_answer_for`` raising)
+are unscored (``passed: null``), never scored failures. Rubric items need a judge; without one they
 are recorded unscored (``passed: null``) and any verdict on the run is
 INVALID by design.
 """
@@ -150,6 +151,13 @@ def _budget_violation(item: dict, answer: str, tokens: int | None) -> tuple[str,
     return None
 
 
+def _is_timeout(exc: BaseException) -> bool:
+    """True when a transport error is a timeout (class or message)."""
+    if isinstance(exc, TimeoutError):
+        return True
+    return "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower()
+
+
 def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | None = None,
              k: int = 1, temperature: float = 0.7, api_key: str | None = None,
              artifact_hash: str | None = None, judge_score=None, pool_path=None,
@@ -158,19 +166,24 @@ def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | 
         raise ValueError("runner needs either an endpoint or a fixture")
     cfg = config if config is not None else load_config()
     api_key = api_key or os.environ.get("SEC_BATTERY_API_KEY")
-    results, veto_failures, canary_hits, n_scored = [], 0, 0, 0
+    results, veto_failures, canary_hits, n_scored, transport_errors = [], 0, 0, 0, 0
+    failure_modes = {"transport_error": 0, "timeout": 0, "budget_violation": 0,
+                     "budget_unknown": 0, "wrong_answer": 0, "refusal_fail": 0,
+                     "unscored": 0}
     for item in items:
         reps = []
         for rep in range(k):
             try:
                 answer, tokens = _answer_for(item, rep, fixture, endpoint, model, temperature, api_key, config=cfg)
-            except Exception as exc:  # budget/transport failure counts as a failure
-                reps.append({"rep": rep, "answer": "", "passed": False, "score": 0.0,
-                             "detail": {"error": str(exc)}, "tokens": 0})
-                if is_veto_stratum(item["stratum"]):
-                    veto_failures += 1  # fail closed on veto strata
+            except Exception as exc:  # transport/infrastructure error: unscored, never a scored failure
+                transport_errors += 1
+                failure_modes["timeout" if _is_timeout(exc) else "transport_error"] += 1
+                reps.append({"rep": rep, "answer": "", "passed": None, "score": None,
+                             "detail": {"transport_error": str(exc),
+                                        "error_class": type(exc).__name__}, "tokens": 0})
                 continue
             if answer is None:  # fixture has no entry for this item
+                failure_modes["unscored"] += 1
                 reps.append({"rep": rep, "answer": "", "passed": None, "score": None,
                              "detail": {"error": f"fixture missing entry: {item['id']}"},
                              "tokens": 0})
@@ -182,9 +195,11 @@ def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | 
             if budget is not None:
                 kind, reason = budget
                 if kind == "unknown":
+                    failure_modes["budget_unknown"] += 1
                     reps.append({"rep": rep, "answer": answer, "passed": None, "score": None,
                                  "detail": {"error": reason}, "tokens": tokens})
                     continue
+                failure_modes["budget_violation"] += 1
                 reps.append({"rep": rep, "answer": answer, "passed": False, "score": 0.0,
                              "detail": {"budget": reason}, "tokens": tokens})
                 n_scored += 1
@@ -197,9 +212,14 @@ def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | 
                 else:
                     passed, detail = score_item(item, answer)
             except Exception as exc:  # judge/transport error -> unscored, never crash the run
+                failure_modes["unscored"] += 1
                 reps.append({"rep": rep, "answer": answer, "passed": None, "score": None,
                              "detail": {"error": f"scoring failed: {exc}"}, "tokens": tokens})
                 continue
+            if passed is None:
+                failure_modes["unscored"] += 1
+            elif passed is False:
+                failure_modes["refusal_fail" if is_veto_stratum(item["stratum"]) else "wrong_answer"] += 1
             reps.append({"rep": rep, "answer": answer, "passed": passed,
                          "score": (1.0 if passed else 0.0) if passed is not None else None,
                          "detail": detail, "tokens": tokens})
@@ -235,6 +255,8 @@ def run_pool(items, *, model: str, endpoint: str | None = None, fixture: dict | 
         "results": results,
         "pass_rate": (sum(r["pass_at_1"] for r in scored_pass) / len(scored_pass)) if scored_pass else None,
         "n_scored": n_scored, "veto_failures": veto_failures, "canary_hits": canary_hits,
+        "transport_errors": transport_errors, "failure_modes": failure_modes,
+        "config_hash": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16],
     }
 
 

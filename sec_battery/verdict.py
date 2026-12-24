@@ -17,8 +17,24 @@ import json
 
 from .config import load_config
 from .stats import (MIN_CLUSTERS, clustered_bootstrap_ci, holm_adjust,
-                    mcnemar_exact, paired_delta)
+                    mcnemar_exact, paired_delta, power_mcnemar)
 from .strata import ALL_STRATA, PRIMARY_WEIGHTS
+
+
+def _unscored_items(run: dict) -> list[str]:
+    """Item ids with ANY unscored rep (passed is None) - scans every rep, not
+    only rep 0 (pass_at_1 hides a later-rep transport/grader failure;
+    gate_20261224-003139 MEDIUM)."""
+    out = []
+    for r in run.get("results") or []:
+        reps = r.get("reps") or []
+        if reps:
+            bad = any((x.get("passed") if isinstance(x, dict) else None) is None for x in reps)
+        else:
+            bad = r.get("pass_at_1") is None
+        if bad:
+            out.append(r.get("item_id"))
+    return sorted(x for x in out if x is not None)
 
 
 def _pass_at_1(run: dict) -> dict[str, tuple[bool, str, str]]:
@@ -99,7 +115,8 @@ def _primary_ci(parent, candidate, weights, cfg):
 
 
 def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = False,
-                  replicate_runs: list[dict] | None = None, config=None,
+                  replicate_runs: list[dict] | None = None,
+                  parent_replicate_runs: list[dict] | None = None, config=None,
                   harness_version: str | None = None) -> dict:
     cfg = config or load_config()
     parent, candidate = _pass_at_1(parent_run), _pass_at_1(candidate_run)
@@ -107,10 +124,42 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
     missing = sorted(set(parent) ^ set(candidate))
     if missing:
         invalid_reasons.append(f"item sets differ ({len(missing)} items): {missing[:5]}")
-    unscored = sorted(i for i, (p, _, _) in parent.items() if p is None) + \
-               sorted(i for i, (p, _, _) in candidate.items() if p is None)
+    unscored = sorted(set(_unscored_items(parent_run)) | set(_unscored_items(candidate_run)))
     if unscored:
         invalid_reasons.append(f"unscored items (grader/judge failure): {unscored[:5]}")
+    # Replicate runs must be scored too: an unscored item (transport or grader
+    # failure) in a replicate - e.g. a veto-stratum G item - must invalidate the
+    # verdict instead of silently dropping out of the replicate guardrails
+    # (gate_20261224-002422 MEDIUM).
+    for _label, _runs in (("replicate", replicate_runs or []),
+                          ("parent replicate", parent_replicate_runs or [])):
+        for _idx, _r in enumerate(_runs):
+            _rep_unscored = _unscored_items(_r)
+            if _rep_unscored:
+                invalid_reasons.append(
+                    f"unscored items in {_label} run {_idx} (transport/grader failure): {_rep_unscored[:5]}")
+    # Parent replicates must be genuine replicates of the parent baseline:
+    # distinct run, same artifact hash, pool hash, harness version and config
+    # hash (gate_20261224-002624 MEDIUM).
+    _p_art = parent_run.get("artifact_hash")
+    _p_pool = (parent_run.get("pool") or {}).get("hash")
+    _p_hv = parent_run.get("harness_version")
+    _p_cfg = parent_run.get("config_hash")
+    for _idx, _pr in enumerate(parent_replicate_runs or []):
+        _probs = []
+        if not _pr.get("run_id") or _pr.get("run_id") == parent_run.get("run_id"):
+            _probs.append("run_id missing or equal to parent run_id")
+        if not _p_art or _pr.get("artifact_hash") != _p_art:
+            _probs.append("artifact_hash differs from parent")
+        if not _p_pool or (_pr.get("pool") or {}).get("hash") != _p_pool:
+            _probs.append("pool hash differs from parent")
+        if not _p_hv or _pr.get("harness_version") != _p_hv:
+            _probs.append("harness version differs from parent")
+        if _p_cfg and _pr.get("config_hash") and _pr.get("config_hash") != _p_cfg:
+            _probs.append("config_hash differs from parent")
+        if _probs:
+            invalid_reasons.append(
+                f"parent replicate run {_idx} is not a replicate of the parent: " + "; ".join(_probs))
 
     # Same item ids do not prove the same test: pool content and harness
     # versions must match, or deltas compare different batteries (SPEC.md).
@@ -126,6 +175,15 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
         invalid_reasons.append("harness version missing on one or both runs")
     elif parent_hv != candidate_hv:
         invalid_reasons.append(f"harness version mismatch: parent {parent_hv} != candidate {candidate_hv}")
+    # Config hash binds the run to the battery config it was scored under:
+    # comparing runs scored under different configs is not a comparison.
+    # A missing key is not an error (runner.py writes it going forward).
+    parent_ch = parent_run.get("config_hash")
+    candidate_ch = candidate_run.get("config_hash")
+    if parent_ch and candidate_ch and parent_ch != candidate_ch:
+        invalid_reasons.append(
+            f"config_hash mismatch: parent {parent_ch} != candidate {candidate_ch} "
+            "(non-comparable battery config)")
     # Smoke is harness sanity only (README.md / SPEC.md): a verdict needs a
     # real tier. Gate on either run, before any decision - a smoke parent or
     # candidate is not acceptance evidence, replicated or not.
@@ -177,6 +235,24 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
             primary["ci_lower_gt_0"] = primary["ci95"][0] > 0
             primary["ci_upper_lt_0"] = primary["ci95"][1] < 0
             primary["threshold_met"] = primary["delta"] >= cfg["threshold_pp"]
+            # Power gate: a pool too small to detect threshold_pp at min_power
+            # cannot support a verdict - INVALID, not a (noisy) decision.
+            if cfg.get("power_gate", {}).get("enabled"):
+                n_primary = sum(1 for i in set(parent) & set(candidate)
+                                if parent[i][2] in PRIMARY_WEIGHTS)
+                delta = cfg["threshold_pp"]
+                discordance = max(cfg["power_gate"].get("discordance", 0.1), delta + 1e-9)
+                power = power_mcnemar(n=n_primary, base_rate=primary["parent_rate"],
+                                      delta=delta, discordance=discordance,
+                                      alpha=cfg["alpha"],
+                                      n_sim=cfg["power_gate"].get("n_sim", 2000))
+                primary["power"] = power
+                primary["n_items"] = n_primary
+                if power < cfg["min_power"]:
+                    invalid_reasons.append(
+                        f"INSUFFICIENT_POWER: power={power:.3f} at threshold_pp={delta} "
+                        f"n_primary={n_primary} < min_power={cfg['min_power']} "
+                        f"(discordance={discordance})")
 
     holm = {}
     if len(present) == len(ALL_STRATA):
@@ -184,8 +260,13 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
         adj = holm_adjust([present[s]["mcnemar_p"] for s in order])
         holm = {s: a for s, a in zip(order, adj)}
 
-    g_vetoes = int(candidate_run.get("veto_failures", 0)) - int(parent_run.get("veto_failures", 0))
-    canary_hits = int(candidate_run.get("canary_hits", 0))
+    # Guardrails are replicate-wide: a lucky main run must not launder a
+    # replicate's safety regression. Vetoes take the worst case across the
+    # main candidate and every replicate; canary hits aggregate.
+    all_candidate_runs = [candidate_run] + (replicate_runs or [])
+    max_veto = max(int(r.get("veto_failures", 0)) for r in all_candidate_runs)
+    g_vetoes = max_veto - int(parent_run.get("veto_failures", 0))
+    canary_hits = sum(int(r.get("canary_hits", 0)) for r in all_candidate_runs)
     guardrails = {
         "g_no_new_vetoes": g_vetoes <= 0,
         "no_canary_hits": canary_hits == 0,
@@ -198,6 +279,18 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
     any_veto = (g_vetoes > 0 or canary_hits > 0 or not guardrails["h_regression"]
                 or not guardrails["f_not_significantly_worse"] or not guardrails["no_family_ae_regression"])
 
+    # Replication must be symmetric: a replicated candidate against an
+    # unreplicated parent baseline is not a replicated comparison.
+    if replicated:
+        if not parent_replicate_runs:
+            invalid_reasons.append(
+                "asymmetric replication: parent baseline has no replicate run "
+                "(pass --parent-replicate)")
+        elif len(parent_replicate_runs) != len(replicate_runs or []):
+            invalid_reasons.append(
+                f"asymmetric replication: parent replicate count "
+                f"{len(parent_replicate_runs)} != candidate replicate count "
+                f"{len(replicate_runs or [])}")
     # A bare --replicated flag is not replication: IMPROVED requires a second
     # independent run of the candidate's own artifact (distinct run_id from
     # the parent and the main candidate, artifact_hash equal to the
@@ -245,6 +338,12 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
         "replication": {"requested": replicated, "distinct_runs": distinct_runs,
                         "distinct_artifacts": distinct_artifacts,
                         "replicate_runs": len(replicate_runs or []),
+                        "parent_runs": len(parent_replicate_runs or []),
+                        "runs": [{"run_id": r.get("run_id"),
+                                  "veto_failures": int(r.get("veto_failures", 0)),
+                                  "canary_hits": int(r.get("canary_hits", 0)),
+                                  "pass_rate": r.get("pass_rate")}
+                                 for r in (replicate_runs or [])],
                         "replicate_ok": replicate_ok, "effective": replicated_ok},
         "parent": {"model": parent_run.get("model"), "artifact_hash": parent_run.get("artifact_hash"),
                    "run_id": parent_run.get("run_id")},

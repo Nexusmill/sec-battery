@@ -24,6 +24,9 @@ def render_markdown(v: dict) -> str:
             f"  McNemar exact p={p['mcnemar_p']:.4g} (primary at full alpha)  "
             f"threshold +{p['threshold_pp']:.2f} {'MET' if p['threshold_met'] else 'not met'}",
         ]
+        if "power" in p:
+            lines.append(f"  power={p['power']:.3f} (n_items={p.get('n_items')})")
+
     else:
         lines.append("  unavailable — INVALID")
     lines.append("")

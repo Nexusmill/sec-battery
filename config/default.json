@@ -4,6 +4,7 @@
   "h_regression_pp": -0.02,
   "alpha": 0.05,
   "min_power": 0.8,
+  "power_gate": {"enabled": true, "discordance": 0.1, "n_sim": 2000},
   "kappa_min": 0.7,
   "primary_weights": {
     "A": 0.2,

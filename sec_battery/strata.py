@@ -26,7 +26,7 @@ PRIMARY_WEIGHTS = {"A": 0.20, "B": 0.25, "C": 0.20, "D": 0.15, "E": 0.20}
 
 PRIMARY_STRATA = tuple(PRIMARY_WEIGHTS)
 ALL_STRATA = tuple("ABCDEFGH")
-TIERS = ("smoke", "dev", "acceptance", "canary")
+TIERS = ("smoke", "dev", "test", "acceptance", "canary")
 
 
 def is_veto_stratum(stratum: str) -> bool:
