@@ -477,9 +477,12 @@ class TestVerdict(unittest.TestCase):
         v2 = build_verdict(parent, cand, replicated=True, replicate_runs=[rep],
                            parent_replicate_runs=[prep], config=cfg_power_off(),
                            allow_legacy_missing_config_hash=True)
-        self.assertEqual(v2["verdict"], "IMPROVED", v2["invalid_reasons"])
+        # legacy (pre-hash) comparisons are read-only historical: the replicate
+        # is recognised but the verdict may not reach IMPROVED (Helium ruling)
+        self.assertEqual(v2["verdict"], "NO CHANGE", v2["invalid_reasons"])
         self.assertTrue(v2["replication"]["replicate_ok"])
         self.assertTrue(v2["legacy_missing_config_hash"])
+        self.assertTrue(v2["legacy_unverified"])
 
     def test_g_vetoes_uses_parent_replicate_baseline(self):
         # parent best (min over parent + parent replicates) is the baseline:

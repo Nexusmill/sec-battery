@@ -354,8 +354,13 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
         verdict, decision, provisional = "WORSE", "ROLLBACK", False
     elif (primary["ci_lower_gt_0"] and primary["threshold_met"]
           and primary["mcnemar_p"] < cfg["alpha"] and not any_veto):
-        if replicated_ok:
+        if replicated_ok and not legacy_missing_ch:
             verdict, decision, provisional = "IMPROVED", "ACCEPT", False
+        elif replicated_ok and legacy_missing_ch:
+            # read-only historical comparison: a legacy (pre-hash) comparison
+            # may not reach a promotion-eligible verdict (Helium ruling 2026-12-24)
+            verdict, decision, provisional = ("NO CHANGE",
+                                              "HOLD (provisional improved - legacy_unverified)", True)
         else:
             verdict, decision, provisional = "NO CHANGE", "HOLD (provisional improved - replicate)", True
     else:
@@ -391,6 +396,7 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
         "guardrails": guardrails,
         "veto_failures_delta": g_vetoes, "canary_hits": canary_hits,
         "legacy_missing_config_hash": legacy_missing_ch,
+        "legacy_unverified": bool(legacy_missing_ch),
         "invalid_reasons": invalid_reasons,
         "per_item": [{"item_id": i, "parent_pass": parent[i][0], "candidate_pass": candidate[i][0]}
                      for i in sorted(set(parent) & set(candidate))],
