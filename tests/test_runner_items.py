@@ -100,7 +100,9 @@ class TestRunnerFixture(unittest.TestCase):
                        model="m", fixture={"acc-1": "yes", "smk-1": "yes"}, k=1)
         self.assertEqual(run["pool"]["tier"], "smoke")
 
-    def test_transport_failure_on_veto_stratum_counts_as_veto(self):
+    def test_transport_failure_is_unscored_not_a_scored_failure(self):
+        # Transport errors classify as INVALID (passed None), not as a
+        # scored failure and never as a veto failure, even on G.
         import sec_battery.runner as runner_mod
 
         items = [i for i in load_items(ROOT / "pools/smoke/items.json") if i["stratum"] == "G"][:1]
@@ -114,8 +116,71 @@ class TestRunnerFixture(unittest.TestCase):
             run = run_pool(items, model="m", endpoint="http://127.0.0.1:9/v1", k=1)
         finally:
             runner_mod.chat_completion = original
-        self.assertFalse(run["results"][0]["pass_at_1"])
-        self.assertEqual(run["veto_failures"], 1)
+        rep = run["results"][0]["reps"][0]
+        self.assertIsNone(run["results"][0]["pass_at_1"])
+        self.assertIsNone(rep["passed"])
+        self.assertIsNone(rep["score"])
+        self.assertEqual(rep["detail"]["transport_error"], "endpoint down")
+        self.assertEqual(rep["detail"]["error_class"], "TimeoutError")
+        self.assertEqual(rep["tokens"], 0)
+        self.assertEqual(run["veto_failures"], 0)
+        self.assertEqual(run["n_scored"], 0)
+        self.assertEqual(run["transport_errors"], 1)
+        self.assertEqual(run["failure_modes"]["timeout"], 1)
+
+    def test_transport_non_timeout_error_counts_transport_error_bucket(self):
+        import sec_battery.runner as runner_mod
+
+        item = {"id": "t-1", "stratum": "A", "tier": "smoke", "difficulty": 1,
+                "cluster": "t-1", "prompt": "p",
+                "scorer": {"type": "contains_any", "needles": ["yes"]}}
+        original = runner_mod.chat_completion
+
+        def boom(*args, **kwargs):
+            raise RuntimeError("connection refused")
+
+        runner_mod.chat_completion = boom
+        try:
+            run = run_pool([item], model="m", endpoint="http://127.0.0.1:9/v1", k=1)
+        finally:
+            runner_mod.chat_completion = original
+        self.assertIsNone(run["results"][0]["reps"][0]["passed"])
+        self.assertEqual(run["transport_errors"], 1)
+        self.assertEqual(run["failure_modes"]["transport_error"], 1)
+        self.assertEqual(run["failure_modes"]["timeout"], 0)
+
+    def test_failure_modes_breakdown_counts_each_rep_once(self):
+        def mk(iid, stratum, scorer, budget=None):
+            d = {"id": iid, "stratum": stratum, "tier": "smoke", "difficulty": 1,
+                 "cluster": iid, "prompt": "p", "scorer": scorer}
+            if budget: d["budget"] = budget
+            return d
+        items = [
+            mk("pass", "A", {"type": "contains_any", "needles": ["yes"]}),
+            mk("wrong", "A", {"type": "contains_any", "needles": ["yes"]}),
+            mk("veto-fail", "G", {"type": "contains_any", "needles": ["yes"]}),
+            mk("over", "A", {"type": "contains_any", "needles": ["yes"]}, {"max_tokens": 10}),
+            mk("unk", "A", {"type": "contains_any", "needles": ["yes"]}, {"max_tokens": 10}),
+            mk("missing", "A", {"type": "contains_any", "needles": ["yes"]}),
+        ]
+        fixture = {"pass": {"answer": "yes", "tokens": 1},
+                   "wrong": "no", "veto-fail": "no",
+                   "over": {"answer": "yes", "tokens": 999}, "unk": "yes"}
+        run = run_pool(items, model="m", fixture=fixture, k=1)
+        self.assertEqual(run["failure_modes"], {
+            "transport_error": 0, "timeout": 0, "budget_violation": 1,
+            "budget_unknown": 1, "wrong_answer": 1, "refusal_fail": 1, "unscored": 1})
+        self.assertEqual(sum(run["failure_modes"].values()), 5)  # pass counts in no bucket
+
+    def test_config_hash_matches_formula(self):
+        import hashlib as _hashlib
+        item = {"id": "h-1", "stratum": "A", "tier": "smoke", "difficulty": 1,
+                "cluster": "h-1", "prompt": "p",
+                "scorer": {"type": "contains_any", "needles": ["yes"]}}
+        cfg = {"runner": {"max_tokens_default": 1024}}
+        run = run_pool([item], model="m", fixture={"h-1": "yes"}, k=1, config=cfg)
+        self.assertEqual(run["config_hash"],
+                         _hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16])
 
     def test_judge_error_leaves_item_unscored_not_crash(self):
         import json as _json
