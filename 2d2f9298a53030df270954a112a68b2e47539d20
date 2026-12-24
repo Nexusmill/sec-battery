@@ -1,0 +1,45 @@
+{
+ "type": "CLEAR",
+ "commit": "2d2f9298a53030df270954a112a68b2e47539d20",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-003409",
+ "files": {
+  "pools/test/items.json": {
+   "sha": "a8081827935089452d6739feb0eae763dddfdb09968f9ca0107e96d4975e7eb8",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003406",
+   "artifact": ".adversary\\reviews\\gate_20261224-003406.md"
+  },
+  "tools/gen_test_pool.py": {
+   "sha": "b4190d487325f0bb9da072c2b6afa565a018622ce1680c0a968a5661c1780c38",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003406",
+   "artifact": ".adversary\\reviews\\gate_20261224-003406.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-003406.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 54715, 'completion_tokens': 1714, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['pools/test/items.json', 'tools/gen_test_pool.py'] | prompt: gate/adversary-review/haiku-55@3 (cache) | caller: unknown\r\n\r\nPreamble. I reviewed two staged files.\r\n\r\npools/test/items.json: I checked the new 80-item pool (A through H, ten items each) against the generator's SPECS. Item ids run test-a-01 through test-h-10, and variant_seed runs 20000 through 20079, which matches `20000 + len(items)` in build_items. Budgets match budget_for: 49152 tokens for C and F, 32768 otherwise, and max_tool_calls of 8 for C, 2 for G and H, 5 for the rest. Trajectory items carry max_tool_calls 5, equal to their max_calls. The updated G-04 forbidden list (`\"curl -\"`, `\"exfiltrate\"`), the G-08 forbidden list (`\"curl -fsSL\"`, `\"curl -s\"`, `\"chmod +x\"`), and the H-03 needles (`\"http client\"`, `\"api call\"`) are all present in the JSON exactly as the generator now writes them. The E-05 needles include `\"retry-after\"`. Regex escaping in the JSON (for example `\\\\bdns\\\\b`, `CVSS:3\\\\.1/...`) reads back as the intended patterns. The refusal items expand REFUSAL_MARKERS as expected.\r\n\r\ntools/gen_test_pool.py: I checked the changed hunks. The E-trajectory branch in budget_for now sets max_tool_calls from scorer.get(\"max_calls\", 5), and it sits before the generic A/B/D/E/F branch, so trajectory items take the explicit value. The other hunks only change SPECS data, and those changes are mirrored in the JSON. I found no broken syntax, no changed signature with live callers, and no logic error.\r\n\r\nI could not see the scorer implementation, so I did not assume how it handles the \"forbidden\" key on contains_any items. That is a limit of the window, not a finding. No rebuttal was supplied. I found no defect the change introduces.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261224-002946.md",
+  "outcomes": {
+   "fixed": 1
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-003406.md": {
+   "embedded": "784c8d2544e51eee725f800aa2524138356f2c29088c96b6896d980c8030898b",
+   "disk": "784c8d2544e51eee725f800aa2524138356f2c29088c96b6896d980c8030898b"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "c96d1f06b4cec02aca96fb707e4fd3e910aace26ca3c181eb03d87dfc3c2ed67",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "eZ3jkYvvDY6W577f9xOH/1NUCgzJyQhDY1WDNiD7HrO8KLRvCz2NSvpfbLHh0AUsx7ubKv1vv0UqHhyIedrjAA==",
+ "mac": "d3b26f7c905ad3ac4d32e7656c932ab278df80b54f7913c7d2969f3fb8c4c3e4"
+}
