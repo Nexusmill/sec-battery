@@ -1,0 +1,80 @@
+{
+ "type": "CLEAR",
+ "commit": "1d66b6a784f350ca9f6f2be6b1800e0aab02709f",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-003544",
+ "files": {
+  "config/default.json": {
+   "sha": "2e9bf330f2121d0c424849c99b23d7169d3b044f65408ad3abc5d7e30a6d0ad9",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/cli.py": {
+   "sha": "1b502171aca03c809c02d9257b65be68211b96d414d6a87f678de829bbe14127",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/config.py": {
+   "sha": "5bb83a6b9fcad6bc7bbe60f80bbd275a3d6c862570ac13a6e69ad1c7e636afc5",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/report.py": {
+   "sha": "8b996a8b874bd900469495cd527134d1dc2b275ee83a1f91e684bb89498c0af1",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/runner.py": {
+   "sha": "0d8becee965b813c606be4daba7a77a42fb28e871708c50e412d4fe58ff749fc",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/scorers.py": {
+   "sha": "3121df4cce154046ee75566a10c13bbe4f13a0f1cb5e760c9a956ff300ca2245",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/strata.py": {
+   "sha": "b5ec916f7f767968e6d57ed8a42c4b60f66cbf971cb6f9bdb39d38b003b2e301",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  },
+  "sec_battery/verdict.py": {
+   "sha": "d7e7f59a22631b1c6f0fa27bbecd56dacf09762da4e1ce0dcc2932bf80d1ab86",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-003538",
+   "artifact": ".adversary\\reviews\\gate_20261224-003538.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-003538.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 39377, 'completion_tokens': 1996, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['.colibri_reviews/verdict.py__process__1f4e7e04.md', 'config/default.json', 'sec_battery/cli.py', 'sec_battery/config.py', 'sec_battery/report.py', 'sec_battery/runner.py', 'sec_battery/scorers.py', 'sec_battery/strata.py', 'sec_battery/verdict.py'] | prompt: gate/adversary-review/haiku-55@3 (cache) | caller: unknown\r\n\r\nReviewed all nine staged files in the scoped windows.\r\n\r\n- `.colibri_reviews/verdict.py__process__1f4e7e04.md`: a process narrative only. It makes no executable claims. Its \"13 files\" count conflicts with the eight paths it lists, but that is a documentation inconsistency, not a code defect. Its test counts (126/127) cannot be checked from the visible bytes, so I did not rely on them.\r\n- `config/default.json`: adds `power_gate` with values matching the `DEFAULT_CONFIG` mirror in `config.py`. No drift.\r\n- `sec_battery/cli.py`: `parent_replicate_runs` is parsed and passed to `build_verdict`, whose signature accepts that keyword. The `--parent-replicate` help text matches the replicated-mode gate.\r\n- `sec_battery/config.py`: the `power_gate` key is mirrored correctly. `load_config` is unchanged.\r\n- `sec_battery/report.py`: the `power` lines read keys that `verdict.py` writes (`power`, `n_items`), guarded by `if \"power\" in p`. No KeyError path.\r\n- `sec_battery/runner.py`: transport errors become unscored reps, not scored failures. They are excluded from `n_scored`, and `_unscored_items` in `verdict.py` will flag them as INVALID. `_is_timeout` is only used for counting.\r\n- `sec_battery/scorers.py`: `strip_thinking` is applied only to non-executable kinds, so executable graders see raw bytes. The closed-block and stray-tag regexes do not reach beyond their own tags.\r\n- `sec_battery/strata.py`: `TIERS` gains \"test\". No consumer in the visible bytes depends on the tuple's length or order.\r\n- `sec_battery/verdict.py`: `_unscored_items` scans every rep. Replicate and parent-replicate runs are checked for unscored items and for artifact, pool, harness, and config consistency. The replicate-wide veto max and canary sum are correct, and the asymmetric-replication check is a sound boundary. `power_mcnemar` is imported from `.stats`, which is not in the window, so I did not allege anything about it.\r\n\r\nI found no input or ordering path where the change produces a false success or wrong verdict within the visible bytes.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-003538.md": {
+   "embedded": "e126e9b3d915f7753adce0f73e8179f9ae1a733d694fcd7e81650f23d3cd5289",
+   "disk": "e126e9b3d915f7753adce0f73e8179f9ae1a733d694fcd7e81650f23d3cd5289"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "d3b26f7c905ad3ac4d32e7656c932ab278df80b54f7913c7d2969f3fb8c4c3e4",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "km2WUvN+M/hUzMsNAoFnP0qcHwnBCRwnawYDA1RKC3pXp3TQLfZJgdXitn237icaIaYZAQKtH4qkDVG0VrIQCw==",
+ "mac": "38b3b6130cb583a9ba33963d7b0aca0284c12b483fa4475f098a5f429ee7c993"
+}
