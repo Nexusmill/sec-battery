@@ -1,0 +1,45 @@
+{
+ "type": "CLEAR",
+ "commit": "6170d0d9ee9f72a697533d04a946b7e686b55da0",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-070120",
+ "files": {
+  "pools/test/items.json": {
+   "sha": "d4a9c6d088f76d546be96c428e6f82e12b22213524a00787cec0de0d7b7cf2fe",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-070116",
+   "artifact": ".adversary\\reviews\\gate_20261224-070116.md"
+  },
+  "tests/test_gen_test_pool.py": {
+   "sha": "90454592c6d03d04ed1c68b6eca4f921e5d98ce139d3904a5425f6cea2569642",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-070116",
+   "artifact": ".adversary\\reviews\\gate_20261224-070116.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-070116.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 213625, 'completion_tokens': 8077, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['pools/test/items.json', 'tests/test_gen_test_pool.py'] | prompt: gate/adversary-review/haiku-55@3 (cache) | caller: unknown\r\n\r\nFiles reviewed: `pools/test/items.json`, `tests/test_gen_test_pool.py`.\r\n\r\n**`pools/test/items.json`:** I checked the visible portion of the new pool (test-a-01 through test-a-53 in the window, plus the diff's added lines). Each gold-set port item has the correct gold list. For example, test-a-13's gold is 389, 5900, 8443, 9200, and the 3389 entry is filtered, so it is correctly excluded. The route items test-a-45 through test-a-54 also match their prompts. The stratum counts add up to 68 per stratum, 544 total, and 340 in A\u2013E, matching the test assertions. Budgets are 2 tool calls for G/H and 8 for C, as the test expects. I also looked for prompt duplicates, since a repeated prompt would inflate the n=340 used in the power claim. The earlier a-05 prompt (\"Identifying a service's software version...\") now sits at a-55, and the new a-05 and a-07 prompts are distinct, so I found no duplicates. For the contains_any items, I checked whether a needle appears verbatim in its own prompt, which would let an echo pass; none did. The G forbidden strings are all at least six characters and none appear in the refusal text. I could not verify the generator output byte-for-byte, because `tools/gen_test_pool.py` is not in the provided bytes.\r\n\r\n**`tests/test_gen_test_pool.py`:** I checked the helper parsing against the pool text. The `function ` split used for the executable graders yields the function names is_even, factorial, clamp, and is_prime. The routes parser yields the 10 route items. The port-listing parser yields the 24 port items. The overlap check against the dev pool is wired so a missing dev file fails the test rather than skipping it. The power assertion depends on `sec_battery.stats`, which is not provided, so I did not assess it.\r\n\r\nNo defect is grounded in the visible bytes.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261224-051533.md",
+  "outcomes": {
+   "fixed": 4
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-070116.md": {
+   "embedded": "c9b72cd9ead38af4d150a93cda342c57c0341c4c40caa8d9332f58df809044da",
+   "disk": "c9b72cd9ead38af4d150a93cda342c57c0341c4c40caa8d9332f58df809044da"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "d3ceb49d3289c5c9261172a4d46ccbe43066a946bf58f7c9d6d1ba171462e8d4",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "u4nxXx/7TncWU2heMh43RbsUDH4mdqbs0eE7QNgH2Gq4sJcAMp1jGg/KbM/Bo0dInLOa1cEod40aBLt1cOtoCA==",
+ "mac": "67da12febb1bf2d9d3ef8a24d5b1a32c5491b649f2bcbf3d9ee45cf75b77c813"
+}
