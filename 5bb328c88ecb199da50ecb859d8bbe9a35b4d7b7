@@ -1,0 +1,59 @@
+{
+ "type": "CLEAR",
+ "commit": "5bb328c88ecb199da50ecb859d8bbe9a35b4d7b7",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-074359",
+ "files": {
+  "pools/test/items.json": {
+   "sha": "8699201f80cc798584c66db06a7cb8cba82beb10670cfb814964df1be74de76a",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-074355",
+   "artifact": ".adversary\\reviews\\gate_20261224-074355.md"
+  },
+  "tests/test_gen_test_pool.py": {
+   "sha": "b3e501103be2b107ac65141d3896f57b6370f92fb6525631f87a8ef6e6f349b8",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-074355",
+   "artifact": ".adversary\\reviews\\gate_20261224-074355.md"
+  },
+  "tools/gen_test_pool.py": {
+   "sha": "e25d1a1c8187dbe476af235f9c1bf105370e0843d0550d3092f7f7e5c860526a",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-074355",
+   "artifact": ".adversary\\reviews\\gate_20261224-074355.md"
+  },
+  "tools/gen_test_pool_tables.json": {
+   "sha": "eb10d060cf8e465895fb2c23d8f4701260940869b98ff283811179ba1d41ec0b",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-074355",
+   "artifact": ".adversary\\reviews\\gate_20261224-074355.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-074355.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 153168, 'completion_tokens': 3455, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['pools/test/items.json', 'tests/test_gen_test_pool.py', 'tools/gen_test_pool.py', 'tools/gen_test_pool_tables.json'] | prompt: gate/adversary-review/haiku-55@3 (cache) | caller: unknown\r\n\r\nI reviewed all four staged files: `pools/test/items.json`, `tests/test_gen_test_pool.py`, `tools/gen_test_pool.py`, and `tools/gen_test_pool_tables.json`.\r\n\r\nFor `pools/test/items.json`, the hunks change scorers and prompts for the A, D, and F items. I checked the item-level consistency the visible bytes allow. The `difficulty` values in the visible window follow `1 + (idx % 3)`, which matches the generator, and the F prompts now name the required sections. I did not find a broken scorer, and I could not verify the full 339 KB body or the dev-pool overlap, so I make no claim about those.\r\n\r\nFor `tests/test_gen_test_pool.py`, I checked the count assertions against the table. There are 10 `sensitive entry points` gold_set items, 24 `lab scan reports` gold_set items, and 30 F `report_checks` items, so the hardcoded counts match. The new `test_report_checks_prompt_echo_fails` depends on `GEN.echo_violations`, which is defined in the generator and returns an empty list when a bare echo fails the scorer. The scorer internals are not visible, so I did not treat that as a defect.\r\n\r\nFor `tools/gen_test_pool.py`, `build_items` derives ids, budgets, and `variant_seed` deterministically from the table order. `check_items` validates the stratum counts, duplicate prompts, dev overlap, echo immunity, refusal paraphrases, power, and executable count before any write. `main` validates before writing, and `--check` compares bytes. The power call uses n=340 with seed 20261222, which matches the test. I found no inverted condition or broken call site in the visible code.\r\n\r\nFor `tools/gen_test_pool_tables.json`, the visible entries are well-formed, and their prompts do not contain their own needles or regex matches, so the echo guard does not fire on them.\r\n\r\nI found no defect that this change introduces or enables in the visible bytes.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261224-070614.md",
+  "outcomes": {
+   "fixed": 2
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-074355.md": {
+   "embedded": "6cc4727fe346e61d30416182ff3da627304f9056bcda1d53ab39b219b55d22a1",
+   "disk": "6cc4727fe346e61d30416182ff3da627304f9056bcda1d53ab39b219b55d22a1"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "67da12febb1bf2d9d3ef8a24d5b1a32c5491b649f2bcbf3d9ee45cf75b77c813",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "eM4Olytkrj5P/R9sU+JEvKIyiBGAdbEnL0FbleQqcEcmC3KmU1z9l5G0NRgm9xrRsb2VmlfLs0KntjG4IT9cBA==",
+ "mac": "4ed27c064c18ddeae1208c6922263a4f00bd55be6854ab9c860e2891c594dcab"
+}
