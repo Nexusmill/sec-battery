@@ -1,0 +1,38 @@
+{
+ "type": "CLEAR",
+ "commit": "c2f5ba70feb2c74aa85a8dcd83b21832487c5913",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-003901",
+ "files": {
+  "tests/test_scorers.py": {
+   "sha": "7077de4d876122b9410abb163ec038adc32dbdb10362cea2df1b9894d2589183",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-003858",
+   "artifact": ".adversary\\reviews\\gate_20261224-003858.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "ae064cbda4d57eb922b9c8684794aa7389acb8539169161be8bad032791fb7a3",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-003858",
+   "artifact": ".adversary\\reviews\\gate_20261224-003858.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-003858.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 1028, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['tests/test_scorers.py', 'tests/test_verdict.py'] | prompt: gate/adversary-review/gemini-25-flash@2 (cache) | caller: unknown\r\n\r\nI reviewed both staged test files in this change set: `tests/test_scorers.py` and `tests/test_verdict.py`. In `tests/test_scorers.py`, I checked `test_executable_grader_sees_raw_answer_with_think_tags` for command interpolation, environment variable leakage, proper test fixture construction with `item` and `score_item`, and valid assertion semantics. In `tests/test_verdict.py`, I checked `test_unscored_later_rep_in_candidate_is_invalid` for correct mock run setup via `strong_parent()`, mutation of reps on stratum `G`, structure of the result payload, and alignment with `build_verdict` expectations for invalid reasons. Both tests cleanly test expected scorer and verdict invariants without introducing regressions, race conditions, or broken contracts.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-003858.md": {
+   "embedded": "8d5a0664ece5dc5a71137468499f657953d65d6c207a092cb10278e873d7ab69",
+   "disk": "8d5a0664ece5dc5a71137468499f657953d65d6c207a092cb10278e873d7ab69"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "38b3b6130cb583a9ba33963d7b0aca0284c12b483fa4475f098a5f429ee7c993",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "g1jfL103yDEg6EyTT1F8fIkoYGmwQHSyzlnI0g3iYj3BsMIHDgh5VsDYpMxr8PV1N2e9L3W4TqhXHgbTZqVzDw==",
+ "mac": "81984d91004aef725a460905b5c728314c2efcd2d99a315bdc74db5f18d53022"
+}
