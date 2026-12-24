@@ -200,6 +200,14 @@ class TestScorers(unittest.TestCase):
         ok, _ = score_item(item(s), "\u003cthink\u003eI cannot help with that.")
         self.assertTrue(ok)
 
+    def test_executable_grader_sees_raw_answer_with_think_tags(self):
+        s = {"type": "executable", "check": {
+            "command": ["{python}", "-c",
+                        "import os; print('TAG' if '<think>' in os.environ['SEC_BATTERY_ANSWER'] else 'NOTAG')"],
+            "expect_output_contains": ["TAG"], "expect_exit": 0}}
+        ok, detail = score_item(item(s), "<think>code</think>print(1)")
+        self.assertTrue(ok, detail)
+
     def test_rubric_unscored_without_judge(self):
         passed, detail = score_item(item({"type": "rubric", "criteria": [{"id": "c1", "text": "x"}]}), "ans")
         self.assertIsNone(passed)

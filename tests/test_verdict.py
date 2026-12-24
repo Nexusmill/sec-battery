@@ -416,6 +416,20 @@ class TestVerdict(unittest.TestCase):
         self.assertTrue(any("parent replicate run 0 is not a replicate of the parent" in r
                             for r in v["invalid_reasons"]))
 
+    def test_unscored_later_rep_in_candidate_is_invalid(self):
+        # k>=2 run: rep 0 scored, rep 1 transport-failed (passed None). The
+        # verdict must scan every rep, not only pass_at_1.
+        parent = run("parent", strong_parent())
+        cand = run("cand", strong_parent())
+        for r in cand["results"]:
+            if r["stratum"] == "G":
+                r["reps"] = [{"passed": True, "score": 1.0}, {"passed": None, "score": None}]
+                r["pass_at_1"] = True
+                break
+        v = build_verdict(parent, cand, config=cfg_power_off())
+        self.assertEqual(v["verdict"], "INVALID")
+        self.assertTrue(any("unscored items" in r for r in v["invalid_reasons"]))
+
     def test_config_hash_mismatch_is_invalid(self):
         parent = run("parent", strong_parent())
         cand = run("cand", strong_parent())
