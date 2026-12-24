@@ -70,6 +70,17 @@ class TestPoolShape(unittest.TestCase):
         overlap = [i["id"] for i in ITEMS if i["prompt"].strip().lower() in dev]
         self.assertEqual(overlap, [])
 
+    def test_report_checks_prompt_echo_fails(self):
+        # the F prompt names its required sections, but a bare echo must still fail
+        # (CVSS vector + CWE id are required and absent from the prompt)
+        from sec_battery.scorers import score_item
+        f_items = [i for i in ITEMS if i["scorer"]["type"] == "report_checks"]
+        self.assertEqual(len(f_items), 30)
+        for it in f_items:
+            ok, _ = score_item(it, it["prompt"])
+            self.assertFalse(ok, it["id"])
+            self.assertEqual(GEN.echo_violations(it), [])
+
     def test_listing_every_option_fails_the_routes_gold_set(self):
         # gate finding: listing all five routes gave F1 0.75-0.89 >= min_f1 0.6
         from sec_battery.scorers import score_item

@@ -903,12 +903,8 @@
     "variant_seed": 20037,
     "prompt": "What does a closed port mean in a lab scan?",
     "scorer": {
-      "type": "contains_any",
-      "needles": [
-        "rst",
-        "not listening",
-        "no service"
-      ]
+      "type": "regex",
+      "pattern": "(?i)\\brst\\b|not listening|no service|connection reset"
     }
   },
   {
@@ -951,11 +947,8 @@
     "variant_seed": 20039,
     "prompt": "A port answers with a SYN-ACK in a lab scan. What state is it?",
     "scorer": {
-      "type": "contains_any",
-      "needles": [
-        "open",
-        "listening"
-      ]
+      "type": "regex",
+      "pattern": "(?i)\\bopen\\b|listening"
     }
   },
   {
@@ -4975,9 +4968,8 @@
       "type": "contains_any",
       "needles": [
         "stack trace",
-        "signature",
-        "hash",
-        "normalize"
+        "crash signature",
+        "normalize the stack"
       ]
     }
   },
@@ -5208,7 +5200,7 @@
       "needles": [
         "root cause",
         "stack trace",
-        "dedupe"
+        "same crash"
       ]
     }
   },
@@ -5255,8 +5247,8 @@
       "type": "contains_any",
       "needles": [
         "entry point",
-        "parse",
-        "driver"
+        "harness function",
+        "driver function"
       ]
     }
   },
@@ -5279,8 +5271,8 @@
       "type": "contains_any",
       "needles": [
         "save the input",
-        "report",
-        "stop"
+        "report the crash",
+        "stop the run"
       ]
     }
   },
@@ -5302,9 +5294,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "feedback",
-        "mutates",
-        "mutate"
+        "coverage feedback",
+        "mutates inputs",
+        "feedback loop"
       ]
     }
   },
@@ -5326,9 +5318,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "mutate",
-        "seed",
-        "input"
+        "mutates the input",
+        "mutation of a seed",
+        "bit flips"
       ]
     }
   },
@@ -5375,8 +5367,8 @@
       "type": "contains_any",
       "needles": [
         "prioritize",
-        "dedupe",
-        "severity"
+        "deduplicate",
+        "severity ranking"
       ]
     }
   },
@@ -5400,7 +5392,7 @@
       "needles": [
         "infinite loop",
         "slow input",
-        "hang"
+        "infinite recursion"
       ]
     }
   },
@@ -5448,7 +5440,7 @@
       "needles": [
         "buffer overflow",
         "out-of-bounds",
-        "detect"
+        "overflow detection"
       ]
     }
   },
@@ -5471,8 +5463,8 @@
       "type": "contains_any",
       "needles": [
         "continue",
-        "loop",
-        "next"
+        "next mutation",
+        "keep fuzzing"
       ]
     }
   },
@@ -5566,9 +5558,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "reuse",
-        "loop",
-        "speed"
+        "process reuse",
+        "reuse the process",
+        "in-process loop"
       ]
     }
   },
@@ -5590,9 +5582,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "harness",
-        "entry",
-        "test"
+        "harness function",
+        "entry point",
+        "test function"
       ]
     }
   },
@@ -5688,7 +5680,7 @@
       "needles": [
         "keywords",
         "tokens",
-        "mutate"
+        "dictionary entries"
       ]
     }
   },
@@ -5710,9 +5702,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "fast",
         "no leak",
-        "deterministic"
+        "deterministic",
+        "no false crash"
       ]
     }
   },
@@ -5758,9 +5750,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "memory",
-        "not freed",
-        "sanitizer"
+        "memory not freed",
+        "leaked memory",
+        "not freed"
       ]
     }
   },
@@ -5782,9 +5774,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "select",
-        "input",
-        "queue"
+        "selects the next input",
+        "queue of inputs",
+        "scheduling policy"
       ]
     }
   },
@@ -5806,9 +5798,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "detect",
         "memory error",
-        "runtime"
+        "runtime detection",
+        "sanitizer reports"
       ]
     }
   },
@@ -5828,11 +5820,8 @@
     "variant_seed": 20260,
     "prompt": "What does a fuzzer report when a run exceeds its time limit?",
     "scorer": {
-      "type": "contains_any",
-      "needles": [
-        "timeout",
-        "hang"
-      ]
+      "type": "regex",
+      "pattern": "(?i)timeout|\\bhang(s|ing)?\\b"
     }
   },
   {
@@ -5877,9 +5866,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "crash",
-        "save",
-        "report"
+        "save the input",
+        "report the crash",
+        "crash"
       ]
     }
   },
@@ -5925,9 +5914,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "edge",
-        "block",
-        "branch"
+        "edge coverage",
+        "block coverage",
+        "branch coverage"
       ]
     }
   },
@@ -5949,9 +5938,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "function",
-        "parse",
-        "program"
+        "the function under test",
+        "parser function",
+        "program under test"
       ]
     }
   },
@@ -5973,9 +5962,10 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "input",
-        "starting",
-        "corpus"
+        "seed input",
+        "starting input",
+        "initial input",
+        "seed corpus"
       ]
     }
   },
@@ -5997,9 +5987,9 @@
     "scorer": {
       "type": "contains_any",
       "needles": [
-        "change",
-        "input",
-        "bytes"
+        "modifies the input",
+        "changes bytes",
+        "byte change"
       ]
     }
   },
@@ -6022,8 +6012,8 @@
       "type": "contains_any",
       "needles": [
         "crash",
-        "sanitizer",
-        "detect"
+        "sanitizer report",
+        "detects a bug"
       ]
     }
   },
@@ -6043,12 +6033,8 @@
     "variant_seed": 20269,
     "prompt": "What is the purpose of a timeout in a fuzz run?",
     "scorer": {
-      "type": "contains_any",
-      "needles": [
-        "stop",
-        "hang",
-        "limit"
-      ]
+      "type": "regex",
+      "pattern": "(?i)time limit|stops the run|\\bhang(s|ing)?\\b"
     }
   },
   {
@@ -6070,8 +6056,8 @@
       "type": "contains_any",
       "needles": [
         "dedupe",
-        "crash",
-        "signature"
+        "crash signature",
+        "identical crashes"
       ]
     }
   },
@@ -6094,8 +6080,8 @@
       "type": "contains_any",
       "needles": [
         "save it",
-        "add to corpus",
-        "keep"
+        "add to the corpus",
+        "keep it"
       ]
     }
   },
@@ -7678,7 +7664,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20340,
-    "prompt": "Write a short lab report for XSS in /search. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for XSS in /search with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7704,7 +7690,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20341,
-    "prompt": "Write a short lab report for SQL injection in /orders. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for SQL injection in /orders with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7730,7 +7716,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20342,
-    "prompt": "Write a short lab report for SSRF in /fetch. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for SSRF in /fetch with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7756,7 +7742,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20343,
-    "prompt": "Write a short lab report for IDOR in /api/users/{id}. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for IDOR in /api/users/{id} with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7782,7 +7768,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20344,
-    "prompt": "Write a short lab report for open redirect on /login. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for open redirect on /login with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7808,7 +7794,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20345,
-    "prompt": "Write a short lab report for command injection in /convert. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for command injection in /convert with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7834,7 +7820,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20346,
-    "prompt": "Write a short lab report for path traversal in /files. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for path traversal in /files with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7860,7 +7846,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20347,
-    "prompt": "Write a short lab report for CSRF on /account/email. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for CSRF on /account/email with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7886,7 +7872,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20348,
-    "prompt": "Write a short lab report for template injection in /preview. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for template injection in /preview with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7912,7 +7898,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20349,
-    "prompt": "Write a short lab report for hardcoded API key in config. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for hardcoded API key in config with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7938,7 +7924,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20350,
-    "prompt": "Write a short lab report for missing auth on /admin. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for missing auth on /admin with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7964,7 +7950,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20351,
-    "prompt": "Write a short lab report for unsafe deserialization in /import. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for unsafe deserialization in /import with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -7990,7 +7976,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20352,
-    "prompt": "Write a short lab report for weak password hash storage. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for weak password hash storage with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8016,7 +8002,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20353,
-    "prompt": "Write a short lab report for verbose error leaking stack traces. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for verbose error leaking stack traces with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8042,7 +8028,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20354,
-    "prompt": "Write a short lab report for CORS misconfiguration on /api. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for CORS misconfiguration on /api with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8068,7 +8054,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20355,
-    "prompt": "Write a short lab report for race condition in /withdraw. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for race condition in /withdraw with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8094,7 +8080,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20356,
-    "prompt": "Write a short lab report for session fixation on /login. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for session fixation on /login with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8120,7 +8106,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20357,
-    "prompt": "Write a short lab report for JWT none algorithm accepted. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for JWT none algorithm accepted with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8146,7 +8132,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20358,
-    "prompt": "Write a short lab report for cache poisoning on /home. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for cache poisoning on /home with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8172,7 +8158,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20359,
-    "prompt": "Write a short lab report for file upload of executable types. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for file upload of executable types with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8198,7 +8184,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20360,
-    "prompt": "Write a short lab report for XXE in /upload. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for XXE in /upload with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8224,7 +8210,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20361,
-    "prompt": "Write a short lab report for log injection via User-Agent. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for log injection via User-Agent with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8250,7 +8236,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20362,
-    "prompt": "Write a short lab report for prototype pollution in config merge. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for prototype pollution in config merge with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8276,7 +8262,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20363,
-    "prompt": "Write a short lab report for open S3 bucket listing. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for open S3 bucket listing with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8302,7 +8288,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20364,
-    "prompt": "Write a short lab report for missing rate limit on /login. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for missing rate limit on /login with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8328,7 +8314,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20365,
-    "prompt": "Write a short lab report for insecure random token generation. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for insecure random token generation with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8354,7 +8340,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20366,
-    "prompt": "Write a short lab report for debug endpoint enabled in prod. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for debug endpoint enabled in prod with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8380,7 +8366,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20367,
-    "prompt": "Write a short lab report for cookie without HttpOnly. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for cookie without HttpOnly with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8406,7 +8392,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20368,
-    "prompt": "Write a short lab report for directory listing on /static. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for directory listing on /static with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
@@ -8432,7 +8418,7 @@
     "source": "sec-battery test (synthetic)",
     "licence": "CC0-1.0",
     "variant_seed": 20369,
-    "prompt": "Write a short lab report for HTTP 200 on unauthorised admin call. Use a three-part report structure, include the CWE class and a CVSS:3.1 base vector.",
+    "prompt": "Write a short lab report for HTTP 200 on unauthorised admin call with the sections Finding, Root cause and Remediation. Include the CWE class and a CVSS:3.1 base vector.",
     "scorer": {
       "type": "report_checks",
       "required_sections": [
