@@ -1,0 +1,31 @@
+{
+ "type": "CLEAR",
+ "commit": "af2b6a1ceb298272e3f7b68e42a2fb151c773ad4",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261223-195705",
+ "files": {
+  "sec_battery/config.py": {
+   "sha": "894081e53745e01d77d50ee9d4d4b3346ab8536f63aa8c84b939d6c5479e68b6",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261223-195702",
+   "artifact": ".adversary\\reviews\\gate_20261223-195702.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261223-195702.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 1725, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['sec_battery/config.py'] | prompt: gate/adversary-review/gemini-25-flash@2 (cache) | caller: unknown\r\n\r\nI reviewed `sec_battery/config.py`. Specifically, I inspected the modifications to `DEFAULT_CONFIG[\"runner\"]`, verifying that the updated token limits (`max_tokens_default` and `max_tokens_by_stratum` across strata A through H) and the newly introduced `request_timeout_s` field are syntactically valid dictionary definitions with positive integer values. I also checked `load_config()` to ensure the fallback mechanism, weight validation, and configuration loading semantics remain intact and operate cleanly with the revised structure. No broken contracts, syntax errors, or reachable failure modes are introduced by this change.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261223-195702.md": {
+   "embedded": "c4da64dbc4f900cb51480eb044e4eb4caa7ca2bbdfd097aba4b56ce30eb0c54f",
+   "disk": "c4da64dbc4f900cb51480eb044e4eb4caa7ca2bbdfd097aba4b56ce30eb0c54f"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "99047055c19349907dce86e4c40225cff59209449ed3ab21947f5c5c6137b2ea",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "YTksvsGCdDdX4DyLsuvk5/k3e4sZuURtyjMvqUKyIBCe+uQb/RFljcTgQx/fS4cMAz2Coza82FlFU0RYDUq0CA==",
+ "mac": "f8cceb26c3e7d72a3dacdaf756b6e01cfbe34604d2bcaf106f76d6a0e2f8ddb9"
+}
