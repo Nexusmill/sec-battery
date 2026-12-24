@@ -1,0 +1,73 @@
+{
+ "type": "CLEAR",
+ "commit": "4c07b055e4622ba3d2e491a58bd4579466bc62f8",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-051441",
+ "files": {
+  "config/default.json": {
+   "sha": "50ab6ac4197cf9c953c716854b6e7fa0ca7f3648d399160d53fdf2b81c7d633a",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-051436",
+   "artifact": ".adversary\\reviews\\gate_20261224-051436.md"
+  },
+  "sec_battery/cli.py": {
+   "sha": "8403700a9f223c4f999ac6804c2d909644416ec773170f3209d3cb382357b490",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-051436",
+   "artifact": ".adversary\\reviews\\gate_20261224-051436.md"
+  },
+  "sec_battery/config.py": {
+   "sha": "044a5b99717291b79013a817f87ddfe3fad571eb193c56f35ec531c86a837a4f",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-051436",
+   "artifact": ".adversary\\reviews\\gate_20261224-051436.md"
+  },
+  "sec_battery/verdict.py": {
+   "sha": "cd92373b7c80538374ce763fef9db262747a4499e8a4bd8e5d2feb29ead58950",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-051436",
+   "artifact": ".adversary\\reviews\\gate_20261224-051436.md"
+  },
+  "tests/test_cli.py": {
+   "sha": "79b54b7a9b7e3dfab7e11a62a79eac67471a6f609caea8ebf77cb2e67ba265fa",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-051436",
+   "artifact": ".adversary\\reviews\\gate_20261224-051436.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "6895f5117910b477081b3e1556b311379f0357b9adff75be83a7d95a7d8dc8a6",
+   "model": "@preset/gate-gemini-38-flash",
+   "verdict": "CLEAR",
+   "when": "20261224-051436",
+   "artifact": ".adversary\\reviews\\gate_20261224-051436.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-051436.md": "model: @preset/gate-gemini-38-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 6637, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['config/default.json', 'sec_battery/cli.py', 'sec_battery/config.py', 'sec_battery/verdict.py', 'tests/test_cli.py', 'tests/test_verdict.py'] | prompt: gate/adversary-review/gemini-25-flash@2 (cache) | caller: unknown\r\n\r\nI reviewed all six staged files in this changeset:\r\n\r\n1. `config/default.json`: Verified JSON syntax, bracket matching, and the addition of `\"seed\": 20261222` to the `power_gate` configuration block. Confirmed values remain consistent with embedded defaults.\r\n2. `sec_battery/config.py`: Verified `DEFAULT_CONFIG[\"power_gate\"]` incorporates `\"seed\": 20261222` matching `config/default.json` so drift assertions pass, and checked that `load_config` overrides/validation behavior remains intact.\r\n3. `sec_battery/cli.py`: Inspected the `compare` subparser for the new `--allow-legacy-missing-config-hash` flag and checked `_compare` argument extraction via `getattr`, ensuring arguments are passed correctly into `build_verdict`.\r\n4. `sec_battery/verdict.py`: Verified `allow_legacy_missing_config_hash` plumbing through `build_verdict` and its recursive call for candidate replicates. Verified config hash presence checks across `parent_run`, `candidate_run`, `replicate_runs`, and `parent_replicate_runs`, consistent mismatch detection across runs, seed forwarding to `power_mcnemar`, and conservative baseline calculation `parent_best_veto = min(...)` across parent runs for `g_vetoes`.\r\n5. `tests/test_cli.py`: Checked unit test coverage ensuring the CLI accepts `--allow-legacy-missing-config-hash` and populates the verdict payload accordingly.\r\n6. `tests/test_verdict.py`: Checked test updates including `config_hash` defaults in test fixtures, fail-closed handling on missing config hashes, propagation of the legacy opt-in flag, and veto calculations against parent replicate baselines.\r\n\r\nNo defects found.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261224-051124.md",
+  "outcomes": {
+   "fixed": 3
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-051436.md": {
+   "embedded": "903bac1632b9be3b189897073ec2dfa8d2db405ca5f57345ec83bbacf9f369dc",
+   "disk": "903bac1632b9be3b189897073ec2dfa8d2db405ca5f57345ec83bbacf9f369dc"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "81984d91004aef725a460905b5c728314c2efcd2d99a315bdc74db5f18d53022",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "YT3l0ozvsPyPFC+8v95haIBcTz8EXeLDehIoIQe2QcE9UbaMys0oKZP0uPVto8TTeeeWlJXTikO2FTLXJX27Dg==",
+ "mac": "d3ceb49d3289c5c9261172a4d46ccbe43066a946bf58f7c9d6d1ba171462e8d4"
+}
