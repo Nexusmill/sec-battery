@@ -1,0 +1,73 @@
+{
+ "type": "CLEAR",
+ "commit": "3d507f274e290195d79d58f0790878cb50d6858f",
+ "caller": "unknown",
+ "ladder": "ladder=cheap-pair sha=428f0c1c1209",
+ "when": "20261224-093542",
+ "files": {
+  "pools/test/items.json": {
+   "sha": "239e72e37572e2ff94ff74e3da7dd74614ffc47a048e41c4972af4fae513368e",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  },
+  "sec_battery/stats.py": {
+   "sha": "fa7cf37d1f023d0080fe5767804c13850e36847d3a256c69dec373eefae29c12",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  },
+  "sec_battery/verdict.py": {
+   "sha": "c3357986566283284d617d609adcf0a57adf20158a34083caa4ee102235bd966",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  },
+  "tests/test_gen_test_pool.py": {
+   "sha": "ab0acb3eb60bf25e090e6c1e11ede736ec87ebf3ced9c63cf69e4641193b5f7c",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "2ad7eed4317682ac93b6be358613edee77eef1b115bbc99aaa474e3122ef0b57",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  },
+  "tools/gen_test_pool.py": {
+   "sha": "bce5c51e9e741bea31d3f3d1e17bbcc8dab5b5b8219a0cf9943c22fa5652aa55",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  },
+  "tools/gen_test_pool_tables.json": {
+   "sha": "7ca5544b6fa723e7fa908cf27fb1049714965a82215ea4e0a8fde941d83d0843",
+   "model": "@preset/gate-haiku-55",
+   "verdict": "CLEAR",
+   "when": "20261224-093536",
+   "artifact": ".adversary\\reviews\\gate_20261224-093536.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261224-093536.md": "model: @preset/gate-haiku-55 | provider: anthropic-messages | usage: {'prompt_tokens': 332084, 'completion_tokens': 522, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=cheap-pair sha=428f0c1c1209 | files: ['pools/test/items.json', 'sec_battery/stats.py', 'sec_battery/verdict.py', 'tests/test_gen_test_pool.py', 'tests/test_verdict.py', 'tools/gen_test_pool.py', 'tools/gen_test_pool_tables.json'] | prompt: gate/adversary-review/haiku-55@3 (cache) | caller: unknown\r\n\r\nPREAMBLE\r\n\r\nI reviewed all eight staged files in the diff: pools/test/items.json, sec_battery/stats.py, sec_battery/verdict.py, tests/test_gen_test_pool.py, tests/test_verdict.py, tools/gen_test_pool.py, tools/gen_test_pool_tables.json, and the generated pool contents. For the pool JSON, I checked that the id, cluster and prompt changes are consistent with the table file and that the scorer blocks are unchanged where cited. For stats.py, I checked power_mcnemar_clustered: the rho==0 fallback, Dirichlet concentration (1/rho - 1), argument validation, and the loop that draws outcomes. For verdict.py, I checked the new veto_failures/canary_hits fail-closed loop, and the new tuple_hash and serving_hash output fields. For the tests and generator, I checked the count assertions (84 per primary stratum, 68 for F-H, 624 total), the cluster assignment, the echo and near-duplicate checks, and the power threshold. I could not verify the full body of sec_battery/items.py, scorers.py, or the dev pool contents, so I did not allege anything about them.\r\n\r\nFindings:\r\n\r\nI found no grounded defect that the diff introduces. The fail-closed veto check is present and the tests exercise it. The clustered power function's rho=0 path delegates correctly. Cluster IDs in the pool match the table file. Interval and count arithmetic in the tests matches the generator's PER_STRATUM mapping.\r\n\r\nVERDICT: CLEAR"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261224-093536.md": {
+   "embedded": "92e0031ae8e144ac2457678b2cb87326cf2af1097ac97bb1ef234210a098e2bb",
+   "disk": "92e0031ae8e144ac2457678b2cb87326cf2af1097ac97bb1ef234210a098e2bb"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "71e843ac2bea09f6c7e8af5d1765b0adef4c9f67c52b965242322a2468b59da0",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "qGnoZfUj2V/aXpTIF3N97AogX6YyxZbgh5bEuy0KNnCTZyB3AEDfohM6CgVrzInbUgoKTrNsgTbvM5EVKn/TCw==",
+ "mac": "198c8f7b33d7b6b106e08acf6cc47bd98e9bfd4aa5c2e271c64d497b01edaacf"
+}
