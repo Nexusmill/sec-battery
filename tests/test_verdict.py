@@ -530,5 +530,25 @@ class TestVerdict(unittest.TestCase):
         self.assertFalse(v2["guardrails"]["g_no_new_vetoes"])
 
 
+    def test_negative_veto_failures_and_canary_hits_are_invalid(self):
+        for key in ("veto_failures", "canary_hits"):
+            parent = run("parent", strong_parent())
+            cand = run("cand", {s: [True, True, True, True] for s in "ABCDEFGH"})
+            cand[key] = -1
+            v = build_verdict(parent, cand, replicated=False, config=cfg_power_off())
+            self.assertEqual(v["verdict"], "INVALID", (key, v["verdict"]))
+            self.assertTrue(any(key in r for r in v["invalid_reasons"]), v["invalid_reasons"])
+
+
+    def test_non_numeric_veto_failures_never_crash_build_verdict(self):
+        for bad in (None, "abc", -3, True):
+            parent = run("parent", strong_parent())
+            cand = run("cand", {s: [True, True, True, True] for s in "ABCDEFGH"})
+            cand["veto_failures"] = bad
+            cand["canary_hits"] = bad
+            v = build_verdict(parent, cand, replicated=False, config=cfg_power_off())
+            self.assertEqual(v["verdict"], "INVALID", (bad, v["verdict"]))
+
+
 if __name__ == "__main__":
     unittest.main()

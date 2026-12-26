@@ -136,11 +136,11 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
                          [(f"replicate {i}", r) for i, r in enumerate(replicate_runs or [])] +
                          [(f"parent replicate {i}", r) for i, r in enumerate(parent_replicate_runs or [])]):
         _vf = _run.get("veto_failures")
-        if not isinstance(_vf, int) or isinstance(_vf, bool):
-            invalid_reasons.append(f"{_label} run veto_failures missing or non-integer (fail closed)")
+        if not isinstance(_vf, int) or isinstance(_vf, bool) or _vf < 0:
+            invalid_reasons.append(f"{_label} run veto_failures missing, non-integer or negative (fail closed)")
         _ch = _run.get("canary_hits")
-        if not isinstance(_ch, int) or isinstance(_ch, bool):
-            invalid_reasons.append(f"{_label} run canary_hits missing or non-integer (fail closed)")
+        if not isinstance(_ch, int) or isinstance(_ch, bool) or _ch < 0:
+            invalid_reasons.append(f"{_label} run canary_hits missing, non-integer or negative (fail closed)")
     # Replicate runs must be scored too: an unscored item (transport or grader
     # failure) in a replicate - e.g. a veto-stratum G item - must invalidate the
     # verdict instead of silently dropping out of the replicate guardrails
@@ -301,13 +301,15 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
     # main candidate and every replicate; canary hits aggregate.
     all_candidate_runs = [candidate_run] + (replicate_runs or [])
     all_parent_runs = [parent_run] + (parent_replicate_runs or [])
-    max_veto = max(int(r.get("veto_failures", 0)) for r in all_candidate_runs)
+    def _safe_cnt(v):
+        return v if (isinstance(v, int) and not isinstance(v, bool) and v >= 0) else 0
+    max_veto = max(_safe_cnt(r.get("veto_failures", 0)) for r in all_candidate_runs)
     # Conservative baseline: the parent's BEST (minimum) veto count across its
     # main run and replicates - any candidate veto above the parent's best is a
     # new veto (gate_20261224 round-2 MEDIUM).
-    parent_best_veto = min(int(r.get("veto_failures", 0)) for r in all_parent_runs)
+    parent_best_veto = min(_safe_cnt(r.get("veto_failures", 0)) for r in all_parent_runs)
     g_vetoes = max_veto - parent_best_veto
-    canary_hits = sum(int(r.get("canary_hits", 0)) for r in all_candidate_runs)
+    canary_hits = sum(_safe_cnt(r.get("canary_hits", 0)) for r in all_candidate_runs)
     guardrails = {
         "g_no_new_vetoes": g_vetoes <= 0,
         "no_canary_hits": canary_hits == 0,
@@ -387,8 +389,8 @@ def build_verdict(parent_run: dict, candidate_run: dict, *, replicated: bool = F
                         "replicate_runs": len(replicate_runs or []),
                         "parent_runs": len(parent_replicate_runs or []),
                         "runs": [{"run_id": r.get("run_id"),
-                                  "veto_failures": int(r.get("veto_failures", 0)),
-                                  "canary_hits": int(r.get("canary_hits", 0)),
+                                  "veto_failures": _safe_cnt(r.get("veto_failures")),
+                                  "canary_hits": _safe_cnt(r.get("canary_hits")),
                                   "pass_rate": r.get("pass_rate")}
                                  for r in (replicate_runs or [])],
                         "replicate_ok": replicate_ok, "effective": replicated_ok},

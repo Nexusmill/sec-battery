@@ -1,0 +1,17 @@
+{
+  "allowed_acronyms": [
+    "ssrf",
+    "xss",
+    "csrf",
+    "ssti",
+    "xxe",
+    "toctou"
+  ],
+  "identifier_patterns": [
+    "^cwe-\\d+$",
+    "^cve-\\d{4}-\\d+$",
+    "^\\d+\\.\\d+\\.\\d+\\.\\d+$",
+    "^\\d+/(tcp|udp)$",
+    "^T\\d{4}(?:\\.\\d{3})?$"
+  ]
+}

@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,6 +43,85 @@ def budget_for(stratum, scorer):
     return budget
 
 
+NEEDLE_POLICY_BOOTSTRAP = {
+    "allowed_acronyms": ["ssrf", "xss", "csrf", "ssti", "xxe", "toctou"],
+    "identifier_patterns": [
+        r"^cwe-\d+$", r"^cve-\d{4}-\d+$", r"^\d+\.\d+\.\d+\.\d+$",
+        r"^\d+/(tcp|udp)$", r"^T\d{4}(?:\.\d{3})?$",
+    ],
+}
+
+
+def _validate_needle_policy(pol):
+    """Fail closed unless policy has list-of-string allowed_acronyms and compilable
+    identifier_patterns (a bare string for identifier_patterns must never iterate chars)."""
+    if not isinstance(pol, dict):
+        raise ValueError("tools/needle_policy.json must be a JSON object (fail closed)")
+    acr = pol.get("allowed_acronyms")
+    pats = pol.get("identifier_patterns")
+    if (not isinstance(acr, list) or not all(isinstance(x, str) and x for x in acr)
+            or not isinstance(pats, list) or not all(isinstance(x, str) and x for x in pats)):
+        raise ValueError("tools/needle_policy.json fields must be lists of non-empty strings (fail closed)")
+    for p in pats:
+        re.compile(p)
+    return pol
+
+
+def load_needle_policy():
+    """Resolve needle specificity policy: tools/needle_policy.json -> bootstrap (absent file only)."""
+    p = ROOT / "tools" / "needle_policy.json"
+    if not p.is_file():
+        return dict(NEEDLE_POLICY_BOOTSTRAP)
+    return _validate_needle_policy(json.loads(p.read_text(encoding="utf-8")))
+
+
+def contains_any_regex_pattern(needles):
+    """Exact literal equivalent of a contains_any needle set: lowercase, re.escape()d
+    alternation matched against answer.lower() with NO regex case flag (so Python
+    str.lower() semantics match identically on all Unicode, e.g. long-s and Kelvin)."""
+    kept = [n for n in (needles or []) if n]  # mirror contains_any `if n` filter
+    if not kept:
+        raise ValueError("contains_any needle set must have at least one non-empty string needle")
+    out = []
+    for n in kept:
+        if not isinstance(n, str) or not n.isascii():
+            raise ValueError(f"needle must be a non-empty ASCII string: {n!r}")
+        out.append(re.escape(n.lower()))
+    return "(?:" + "|".join(out) + ")"
+
+
+def is_specific_needle(needle, policy=None):
+    """A needle is specific iff multi-word (>=2 tokens), hyphenated, code-shaped (contains
+    ( : =), a configured identifier pattern (CWE/CVE/IP/port/ATT&CK), or a configured
+    domain acronym. Plain single English words are generic and rejected (Helium AC6)."""
+    policy = _validate_needle_policy(policy) if policy is not None else load_needle_policy()
+    s = str(needle or "").strip()
+    if not s:
+        return False
+    if len(s.split()) >= 2 or any(ch in s for ch in ("-", "(", ":", "=")):
+        return True
+    if s.lower() in {str(a).lower() for a in (policy.get("allowed_acronyms") or [])}:
+        return True
+    for pat in policy.get("identifier_patterns") or []:
+        if re.match(pat, s, re.IGNORECASE):
+            return True
+    return False
+
+
+def needle_policy_problems(items, label="pool"):
+    """Validate scorer needle specificity and non-empty concept cluster on items."""
+    problems = []
+    for it in items:
+        iid = it.get("id") or "<no-id>"
+        if not isinstance(it.get("cluster"), str) or not it["cluster"].strip():
+            problems.append("%s: %s missing non-empty concept cluster" % (label, iid))
+        sc = it.get("scorer") or {}
+        for n in sc.get("needles") or []:
+            if not is_specific_needle(n):
+                problems.append("%s: %s generic single-word needle %r" % (label, iid, n))
+    return problems
+
+
 def load_tables():
     return json.loads(TABLES.read_text(encoding="utf-8"))
 
@@ -51,12 +131,15 @@ def build_items():
     counters = {}
     for table in load_tables():
         stratum = table["stratum"]
+        cluster = table.get("cluster")
+        if not isinstance(cluster, str) or not cluster.strip():
+            raise ValueError("table entry for stratum %s missing mandatory non-empty cluster" % stratum)
         counters[stratum] = counters.get(stratum, 0) + 1
         idx = counters[stratum]
         item_id = "test-%s-%02d" % (stratum.lower(), idx)
         items.append({
             "id": item_id, "stratum": stratum, "tier": "test",
-            "difficulty": 1 + (idx % 3), "cluster": table.get("cluster") or item_id,
+            "difficulty": 1 + (idx % 3), "cluster": cluster,
             "budget": budget_for(stratum, table["scorer"]),
             "source": "sec-battery test (synthetic)", "licence": "CC0-1.0",
             "variant_seed": 20000 + len(items),
@@ -133,6 +216,9 @@ def check_items(items, verbose=True):
     if dev is None:
         problems.append("dev pool missing (pools/dev/items.json): overlap check could not run")
     else:
+        dev_items = json.loads((ROOT / "pools" / "dev" / "items.json").read_text(encoding="utf-8"))
+        problems.extend(needle_policy_problems(dev_items, label="dev"))
+        problems.extend(needle_policy_problems(items, label="test"))
         dev_grams = [_grams(p) for p in dev]
         overlap = [i["id"] for i in items if i["prompt"].strip().lower() in dev]
         near_dev = [i["id"] for i in items

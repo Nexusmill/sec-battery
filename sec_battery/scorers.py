@@ -206,7 +206,11 @@ def score_item(item: dict, answer: str) -> tuple[bool | None, dict]:
         blocked = [f for f in scorer.get("forbidden", []) if f and f.lower() in low]
         return bool(hit and not blocked), {"kind": kind, "forbidden_present": blocked}
     if kind == "regex":
-        return bool(re.search(scorer["pattern"], answer, re.IGNORECASE if scorer.get("ignore_case", True) else 0)), {"kind": kind}
+        haystack = answer.lower() if scorer.get("lowercase") else answer
+        flags = 0 if scorer.get("lowercase") else (re.IGNORECASE if scorer.get("ignore_case", True) else 0)
+        ok = bool(re.search(scorer["pattern"], haystack, flags))
+        blocked = [f for f in scorer.get("forbidden", []) if f and f.lower() in answer.lower()]
+        return bool(ok and not blocked), {"kind": kind, "forbidden_present": blocked}
     if kind == "gold_set":
         passed, detail = _gold_set(answer, scorer)
         return passed, {"kind": kind, **detail}

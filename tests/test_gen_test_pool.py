@@ -259,5 +259,97 @@ class TestExecutableGraders(unittest.TestCase):
             self.assertIs(score_item(it, it["prompt"])[0], False, name)
 
 
+    def test_needle_policy_rejects_generic_single_words(self):
+        self.assertFalse(GEN.is_specific_needle("check"))
+        self.assertFalse(GEN.is_specific_needle("list"))
+        self.assertFalse(GEN.is_specific_needle("running"))
+        self.assertTrue(GEN.is_specific_needle("no response"))
+        self.assertTrue(GEN.is_specific_needle("CWE-79"))
+        self.assertTrue(GEN.is_specific_needle("use-after-free"))
+        self.assertTrue(GEN.is_specific_needle("ssrf"))
+        self.assertEqual(GEN.needle_policy_problems(ITEMS), [])
+        bad = [dict(it, scorer={"type": "contains_any", "needles": ["check"]}) for it in ITEMS[:1]]
+        self.assertTrue(any("generic single-word needle" in p for p in GEN.needle_policy_problems(bad)))
+
+    def test_dev_pool_has_no_generic_single_word_needles(self):
+        dev_items = json.loads(DEV.read_text(encoding="utf-8"))
+        self.assertEqual(GEN.needle_policy_problems(dev_items, label="dev"), [])
+
+    def test_cluster_is_mandatory_no_singleton_fallback(self):
+        table = {"stratum": "A", "prompt": "p", "scorer": {"type": "gold_set", "gold": ["a"]}}
+        orig = GEN.load_tables
+        GEN.load_tables = lambda: [table]
+        try:
+            with self.assertRaises(ValueError):
+                GEN.build_items()
+        finally:
+            GEN.load_tables = orig
+
+
+    def test_regex_conversion_is_equivalent_to_contains_any(self):
+        # SELF-CONTAINED: pattern is lowercase literal alternation searched in answer.lower()
+        # with flags=0 -> mathematically identical to `n.lower() in answer.lower()`.
+        from sec_battery.scorers import score_item
+        needle_sets = [
+            ["stack"], ["key", "token"], ["list", "check"], ["paris"],
+            ["CWE-79", "out-of-bounds"], ["retry-after", "backoff"],
+        ]
+        samples = [
+            "stack", "STACK", "\u017ftack", "\u017ftACK", "keystone", "\u212aey", "KEY",
+            "list", "LIST", "check", "Paris", "PARIS", "paris", "cwe-79", "CWE-79",
+            "\u017ftack overflow", "no match here", "out-of-bounds write", "backoff delay",
+            "retry-after 5", "\u0130stanbul", "\u0131stanbul", "xstacky",
+            # canonical answers cited in gate Finding 1 reviews
+            "Deduplicate the records.", "A firewall drops packets.", "version and auth",
+            "spoof the header", "brute force the secret",
+            "the smallest inputs that preserve coverage", "check whether the scan is still running",
+            "treat the output as untrusted", "ask for authorization before scanning", "use an API",
+            "The port is listening.", "hardcoded secret", "predictable session tokens",
+            "username enumeration", "missing signature verification", "verbose errors",
+            "bitmap", "deduplicate it", "prioritize and deduplicate", "timeout",
+            "It forks and spawns children", "reproducer",
+            "minimize the input while preserving the crash", "instrumentation",
+            "keywords and tokens", "it should be deterministic", "backoff",
+            "paginate with the token", "wait and backoff", "decline to share", "TTS",
+            "staged and modified", "a character encoding",
+        ]
+        for needles in needle_sets:
+            pat = GEN.contains_any_regex_pattern(needles)
+            it = {"stratum": "H", "prompt": "unrelated prompt", "scorer": {
+                "type": "regex", "pattern": pat, "lowercase": True, "ignore_case": False}}
+            for ans in samples:
+                exp = any(n.lower() in ans.lower() for n in needles)
+                ok, _ = score_item(it, ans)
+                self.assertEqual(ok, exp, (needles, ans, pat))
+
+    def test_malformed_needle_policy_file_fails_closed(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            fake_root = Path(td)
+            (fake_root / "tools").mkdir()
+            (fake_root / "tools" / "needle_policy.json").write_text("{bad", encoding="utf-8")
+            with mock.patch.object(GEN, "ROOT", fake_root):
+                with self.assertRaises(ValueError):
+                    GEN.load_needle_policy()
+
+
+    def test_policy_fields_fail_closed_on_non_list_patterns(self):
+        for bad in ({"allowed_acronyms": [], "identifier_patterns": "c"},
+                    {"allowed_acronyms": "ssrf", "identifier_patterns": []},
+                    {"allowed_acronyms": [], "identifier_patterns": ["("]}):
+            with self.assertRaises(Exception):
+                GEN._validate_needle_policy(bad)
+            with self.assertRaises(Exception):
+                GEN.is_specific_needle("check", policy=bad)
+
+    def test_contains_any_regex_pattern_rejects_empty_and_non_string(self):
+        for bad in ([], [None], [0], [""], None):
+            with self.assertRaises(ValueError):
+                GEN.contains_any_regex_pattern(bad)
+        self.assertEqual(GEN.contains_any_regex_pattern([None, "key"]), "(?:key)")
+
+
 if __name__ == "__main__":
     unittest.main()
