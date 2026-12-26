@@ -1,0 +1,101 @@
+{
+ "type": "CLEAR",
+ "commit": "a6bb823f8638bb768ce44cbc31869fabe65236cb",
+ "caller": "unknown",
+ "ladder": "ladder=kimi-mistral sha=986875c46f52",
+ "when": "20261226-091727",
+ "files": {
+  "docs/remediation_manifest.json": {
+   "sha": "6dc9cd1aada828899837c132b6833e558cb3cba942c117a6e5375352ebeb634e",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "pools/dev/items.json": {
+   "sha": "3d18d88bd151a34d0bad8d13a338423c57b4446986ca0baa54b25e8bb413a4b4",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "pools/test/items.json": {
+   "sha": "88fe37283c46fbe4db1e526eef2b1ae72894e9caf6ed2864213911eb877652b2",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "sec_battery/scorers.py": {
+   "sha": "61ac2eb2f6b2586abf23d44a0e63500147219a29527f8a3894d29d152cf222ea",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "sec_battery/verdict.py": {
+   "sha": "d4f9d0df110d308164c27048744fd6d72eb2ffde2356b9a8d6d3f69b61e2e146",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "tests/test_gen_test_pool.py": {
+   "sha": "40db3be500cf87ae6e6b2b1b05fadb85e1a1d7f1e731ddbef57e5bf1b0bff246",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "tests/test_verdict.py": {
+   "sha": "984f6b5cc6f3a06445cd2a36b719cfe92b664b751971cc09c7c67c4d0ead83e0",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "tools/gen_test_pool.py": {
+   "sha": "df5bba8987d59a94e9b8125d1b35e89d41e6c77b0d26c187fabe8b2bd1d5f4b2",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "tools/gen_test_pool_tables.json": {
+   "sha": "b1a0a2698016e177492aa2d645c9e99d80f748d8d1664cb1de044d0b6dd55d7c",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  },
+  "tools/needle_policy.json": {
+   "sha": "20779decb530b6356e378a348bd38823b6e6d75a1612357ecfd242b482dc7b1a",
+   "model": "@preset/gate-mistral-5-flash",
+   "verdict": "CLEAR",
+   "when": "20261226-091719",
+   "artifact": ".adversary\\reviews\\gate_20261226-091719.md"
+  }
+ },
+ "artifacts": {
+  ".adversary\\reviews\\gate_20261226-091719.md": "model: @preset/gate-mistral-5-flash | provider: anthropic-messages | usage: {'prompt_tokens': 0, 'completion_tokens': 18193, 'cached_tokens': 0, 'cost': 0} | scrubbed: 0 | ladder=kimi-mistral sha=986875c46f52 | files: ['.colibri_reviews/tools__gen_test_pool.py__process__df5bba89.md', 'docs/REMEDIATION_MANIFEST.md', 'docs/remediation_manifest.json', 'pools/dev/items.json', 'pools/test/items.json', 'sec_battery/scorers.py', 'sec_battery/verdict.py', 'tests/test_gen_test_pool.py', 'tests/test_verdict.py', 'tools/gen_test_pool.py', 'tools/gen_test_pool_tables.json', 'tools/needle_policy.json'] | prompt: gate/adversary-review/class-sweep@2 (langfuse) | caller: unknown\r\n\r\n## Preamble\r\n\r\n- **`.colibri_reviews/tools__gen_test_pool.py__process__df5bba89.md`** \u2014 I treated the process narrative and rebuttal as untrusted claims, traced each asserted fix to the corresponding generator, scorer, verdict, and test hunks, and checked whether the \u201cescalation valve\u201d language instructs a reviewer outcome; it explicitly disclaims gate clearance and contains no skip/soften/CLEAR instruction. The Unicode, empty-needle, malformed-policy, cluster, and `_safe_cnt` claims agree with the supplied implementation. Hash, power, and historical hit-count statements are not independently reproducible from the omitted bodies, but no code defect follows from that limitation.\r\n\r\n- **`docs/REMEDIATION_MANIFEST.md`** \u2014 I checked the stated scope and each remediation claim against the actual bytes: mandatory clusters are enforced in `build_items()`, dev and test needle checks are called from `check_items()`, converted scorers retain literal needle semantics, `dev-g-03` retains its `forbidden` list, and negative/bool/non-integer verdict counts invalidate the result. The document describes a pending remediation rather than falsely claiming an already-created commit. I found no behavioral contradiction in the supplied changes.\r\n\r\n- **`docs/remediation_manifest.json`** \u2014 I checked the JSON structure, both entries, severity/status fields, source references, and consistency with the Markdown manifest. The two entries correspond to distinct generator/scorer and verdict changes, and the `\"commit\": \"pending (same commit as this row)\"` value accurately represents a pre-commit proposal. This is not a `.colibri_reviews/_manifest.json` row, so the absolute-key/`rel`/`modes` doctrine does not apply. No malformed JSON, duplicate record, or misleading executable claim was found.\r\n\r\n- **`pools/dev/items.json`** \u2014 I swept every supplied conversion, including `dev-a-05`, `dev-a-06`, `dev-c-03`, `dev-c-05`, `dev-d-01`, `dev-d-03`, `dev-d-05`, `dev-e-03`, `dev-e-05`, `dev-g-03`, `dev-g-06`, and `dev-h-04`. Needle order and literal text are preserved by the lowercase escaped alternations; `dev-g-03` preserves `forbidden`; remaining `contains_any` needles satisfy the new specificity rules; and ids, clusters, prompts, and budgets are unchanged. I also checked the converted prompts for accidental echo passes and found none in the supplied entries.\r\n\r\n- **`pools/test/items.json`** \u2014 I swept all supplied A, B, C, D, E, G, and H conversion hunks against their original needle arrays and the corresponding table entries. The patterns use the same literals and ordering, with `lowercase: true` and `ignore_case: false`; no id, cluster, budget, prompt, or variant seed changes accompany the scorer conversions. I checked boundary-sensitive examples such as `retry-after`, `CWE-204`, `id:`, spaces, and single-word trivia needles, plus prompt-echo cases. No missed or semantically divergent conversion was found in the provided bytes.\r\n\r\n- **`sec_battery/scorers.py`** \u2014 I compared the old and new `contains_any` and `regex` branches line by line, including `strip_thinking()`, falsy needle filtering, default `ignore_case`, explicit `ignore_case: false`, the new `lowercase` haystack, flags selection, and forbidden matching. For the staged ASCII needles, `re.escape(n.lower())` under flags=0 over `answer.lower()` is literal substring containment equivalent to the old branch, including the long-s, Kelvin-sign, and dotted-I cases. Other scorer types are untouched; the added detail field and intended forbidden enforcement introduce no demonstrated current-pool regression.\r\n\r\n- **`sec_battery/verdict.py`** \u2014 I traced validation for parent, candidate, candidate replicates, and parent replicates, verifying that the `or` short-circuit prevents `< 0` comparisons on `None`, strings, and bools. I then traced `_safe_cnt()` through `max_veto`, `parent_best_veto`, `canary_hits`, and replicate serialization, including missing, negative, bool, float, and non-numeric values. Invalid values produce invalid reasons and the final `INVALID` branch takes precedence over guardrail or replication outcomes; the recursive replicate check cannot launder them into `ACCEPT`. No crash or false-success path was found.\r\n\r\n- **`tests/test_gen_test_pool.py`** \u2014 I reviewed the added policy, cluster, equivalence, malformed-file, malformed-field, and empty/non-string helper tests. The equivalence test is self-contained and does not read `HEAD`; its reference expression matches the original valid-string `contains_any` semantics, and its Unicode samples distinguish flags=0 lowercase matching from `re.IGNORECASE`. The cluster monkeypatch is restored in `finally`, and the temporary-root policy test patches the variable actually used by `load_needle_policy()`. Some canonical sample strings are not paired with their own original item, but the implementation\u2019s equivalence does not depend on that coverage limitation.\r\n\r\n- **`tests/test_verdict.py`** \u2014 I checked the new negative-count and non-numeric-count tests against `build_verdict()` and the existing parent-replicate baseline test. The new cases exercise both `veto_failures` and `canary_hits`, include `None`, `\"abc\"`, negative integers, and `True`, and assert `INVALID`, matching the validation and safe aggregation paths. The pre-existing veto-delta assertions remain consistent with minimum parent baseline and maximum candidate aggregation. No test expectation contradicts the staged implementation.\r\n\r\n- **`tools/gen_test_pool.py`** \u2014 I traced `_validate_needle_policy()`, `load_needle_policy()`, `contains_any_regex_pattern()`, `is_specific_needle()`, `needle_policy_problems()`, `build_items()`, and `check_items()`, including absent versus malformed policy files, bare-string policy fields, invalid regexes, empty/falsy needles, truthy non-strings, missing clusters, and missing dev-pool behavior. The current policy and all remaining supplied needles pass the implemented predicate. Although dev JSON is read twice and policy loading occurs per needle, those are efficiency/TOCTOU hygiene concerns without a demonstrated wrong result in this deterministic local generator; missing dev data still fails the check.\r\n\r\n- **`tools/gen_test_pool_tables.json`** \u2014 I compared the removed and added table entries, separating the bulk indentation change from substantive scorer edits. Every supplied converted table entry has a matching generated-pool conversion, every entry retains a non-empty cluster, and remaining `contains_any` needles are multi-word, code-shaped, configured acronyms, or configured identifiers. I found no item deletion, stratum reorder, cluster fallback, or table-versus-pool scorer mismatch in the provided diff. Pre-existing questionable item content outside these hunks was not re-litigated.\r\n\r\n- **`tools/needle_policy.json`** \u2014 I checked the JSON escaping and compiled each supplied identifier pattern conceptually against the validator and `re.match(..., re.IGNORECASE)` call site. The acronym set covers the remaining single-token domain needles such as `ssrf`, `xss`, `csrf`, `ssti`, `xxe`, and `toctou`; the CWE/CVE/IP/port/ATT&CK patterns cover the intended identifier shapes. Both fields are lists of non-empty strings, so the new fail-closed validator accepts the staged file, and no current pool needle requires an undeclared exception.\r\n\r\n## Findings\r\n\r\nNo substantiated defects found.\r\n\r\nVERDICT: CLEAR"
+ },
+ "adjudication": {
+  "denial": "reviews/gate_20261226-085910.md",
+  "outcomes": {
+   "fixed": 5
+  },
+  "detail": ".adversary/adjudications.json"
+ },
+ "artifacts_sha256": {
+  ".adversary\\reviews\\gate_20261226-091719.md": {
+   "embedded": "8900c0f64c1bd65f00b955030a5b15a66b1fc5857a4a44f982336ff58d5842c1",
+   "disk": "8900c0f64c1bd65f00b955030a5b15a66b1fc5857a4a44f982336ff58d5842c1"
+  }
+ },
+ "mac_key_created": "2026-12-22T12:41:47",
+ "chain_prior": "198c8f7b33d7b6b106e08acf6cc47bd98e9bfd4aa5c2e271c64d497b01edaacf",
+ "sig_alg": "ed25519",
+ "sig_key_id": "e1d861e41bcdcfec",
+ "sig": "TU7tBtIhxUBc1at29HdVQZ54U0vkgG8WpLdTFy6KLzL8THHsa9+4sdAFiJlqDMNX1fbSJWTIrBhRf/6aoN2JCA==",
+ "mac": "641405b9eebf4381af096bcc6a929c5d53daba24d4d02eefb7697b5e841f5b74"
+}
